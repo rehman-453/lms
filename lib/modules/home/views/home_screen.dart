@@ -74,9 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 _buildHeader(),
                 const SizedBox(height: 24),
 
-                _buildSearchBar(),
-                const SizedBox(height: 24),
-
+                // _buildSearchBar(),
+                // const SizedBox(height: 24),
                 _buildWelcomeCard(),
                 const SizedBox(height: 24),
 
@@ -156,11 +155,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           // NOTIFICATION BUTTON
-          _iconButton(
-            icon: Icons.notifications_none_rounded,
-            onTap: controller.openNotifications,
-          ),
-
+          // _iconButton(
+          //   icon: Icons.notifications_none_rounded,
+          //   onTap: controller.openNotifications,
+          // ),
           const SizedBox(width: 10),
 
           // PROFILE BUTTON
@@ -169,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final imageUrl = controller.studentProfileImage.value;
 
             return GestureDetector(
+              key: tutorialController.profileKey,
               onTap: controller.openProfile,
               child: Container(
                 padding: const EdgeInsets.all(3),
@@ -262,41 +261,41 @@ class _HomeScreenState extends State<HomeScreen> {
   // SEARCH BAR
   // --------------------------------------------------
 
-  Widget _buildSearchBar() {
-    return Container(
-      key: tutorialController.searchKey,
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.search_rounded,
-            color: AppColors.textSecondary,
-            size: 23,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: CustomTextField(
-              onChanged: controller.updateSearch,
-              hintText: 'Search courses, topics...',
-              showBorder: false,
-              contentPadding: EdgeInsets.zero,
-              fontSize: 13,
-              fillColor: Colors.transparent,
+  // Widget _buildSearchBar() {
+  //   return Container(
+  //     key: tutorialController.searchKey,
+  //     height: 54,
+  //     padding: const EdgeInsets.symmetric(horizontal: 15),
+  //     decoration: BoxDecoration(
+  //       color: AppColors.white,
+  //       borderRadius: BorderRadius.circular(16),
+  //       border: Border.all(color: AppColors.border),
+  //     ),
+  //     child: Row(
+  //       children: [
+  //         const Icon(
+  //           Icons.search_rounded,
+  //           color: AppColors.textSecondary,
+  //           size: 23,
+  //         ),
+  //         const SizedBox(width: 10),
+  //         Expanded(
+  //           child: CustomTextField(
+  //             onChanged: controller.updateSearch,
+  //             hintText: 'Search courses, topics...',
+  //             showBorder: false,
+  //             contentPadding: EdgeInsets.zero,
+  //             fontSize: 13,
+  //             fillColor: Colors.transparent,
 
-              textInputAction: TextInputAction.search,
-            ),
-          ),
-          const Icon(Icons.tune_rounded, color: AppColors.primary, size: 22),
-        ],
-      ),
-    );
-  }
+  //             textInputAction: TextInputAction.search,
+  //           ),
+  //         ),
+  //         const Icon(Icons.tune_rounded, color: AppColors.primary, size: 22),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   // --------------------------------------------------
   // WELCOME BANNER

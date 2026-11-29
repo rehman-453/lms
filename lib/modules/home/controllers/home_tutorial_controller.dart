@@ -5,7 +5,7 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 class HomeTutorialController extends GetxController {
   final welcomeKey = GlobalKey();
-  final searchKey = GlobalKey();
+  final profileKey = GlobalKey();
   final bannerKey = GlobalKey();
   final continueLearningKey = GlobalKey();
   final categoriesKey = GlobalKey();
@@ -26,7 +26,7 @@ class HomeTutorialController extends GetxController {
 
     _targetKeys = [
       welcomeKey,
-      searchKey,
+      profileKey,
       bannerKey,
       continueLearningKey,
       categoriesKey,
@@ -46,19 +46,17 @@ class HomeTutorialController extends GetxController {
         align: ContentAlign.bottom,
       ),
       _buildTarget(
-        key: searchKey,
-        identify: 'search',
-        title: 'Search Courses',
-        description:
-            'Use the search bar to find courses that match your interests.',
+        key: profileKey,
+        identify: 'profile',
+        title: 'Profile',
+        description: 'To Access and customize your profile.',
         align: ContentAlign.bottom,
       ),
       _buildTarget(
         key: bannerKey,
         identify: 'banner',
         title: 'Explore Learning',
-        description:
-            'Discover featured courses and personalized learning recommendations.',
+        description: 'Discover featured courses and personalized learning recommendations.',
         align: ContentAlign.bottom,
       ),
       _buildTarget(
@@ -79,14 +77,16 @@ class HomeTutorialController extends GetxController {
         key: popularCoursesKey,
         identify: 'popular_courses',
         title: 'Popular Courses',
-        description: 'Discover popular courses and save your favorites for later.',
+        description:
+            'Discover popular courses and save your favorites for later.',
         align: ContentAlign.top,
       ),
       _buildTarget(
         key: bottomNavigationKey,
         identify: 'bottom_navigation',
         title: 'Quick Navigation',
-        description: 'Easily navigate between Home, Courses, Favorites, Progress, and Profile.',
+        description:
+            'Easily navigate between Home, Courses, Favorites, and Progress',
         align: ContentAlign.top,
       ),
     ];
