@@ -19,7 +19,7 @@ class ProfileScreen extends GetView<ProfileController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('My Profile', style: AppTextStyles.heading(size: 24)),
+              _buildHeader(),
 
               const SizedBox(height: 30),
 
@@ -175,6 +175,32 @@ class ProfileScreen extends GetView<ProfileController> {
       ),
       trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
       onTap: onTap,
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      child: Row(
+        children: [
+          InkWell(
+            onTap: Get.back,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 42,
+              width: 42,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(Icons.arrow_back_rounded, size: 20),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Text('My Profile', style: AppTextStyles.heading(size: 22)),
+        ],
+      ),
     );
   }
 }
