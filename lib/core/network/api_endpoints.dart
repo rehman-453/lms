@@ -82,4 +82,8 @@ class ApiEndpoints {
 
   static String studentCertificateDownloadUrl(dynamic certificateId) =>
       '$baseUrl/student/certificates/$certificateId/download';
+
+  // Course Completion
+  static const String completedCoursesUrl =
+      '$baseUrl/student/completed-courses';
 }
