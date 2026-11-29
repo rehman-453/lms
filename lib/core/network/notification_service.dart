@@ -112,7 +112,7 @@ class NotificationService {
               channelDescription: notificationChannel.description,
               importance: Importance.max,
               priority: Priority.high,
-              icon: 'app_icon',
+              icon: 'notification_icon',
             ),
           ),
         );
