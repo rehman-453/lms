@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
@@ -66,9 +67,36 @@ class ProfileController extends GetxController {
       return imagePath;
     }
 
-    final baseUrl = ApiEndpoints.baseUrl.replaceFirst('/api/v1', '');
+    final baseUrl = ApiEndpoints.baseUrl.replaceFirst("/api/v1", "");
 
-    return '$baseUrl/storage/$imagePath';
+    return "$baseUrl/storage/$imagePath";
+  }
+
+  // Logout confirmation dialog
+  void showLogoutConfirmation() {
+    if (isLoggingOut.value) return;
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back();
+            },
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              logout();
+            },
+            child: const Text('Logout', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> logout() async {

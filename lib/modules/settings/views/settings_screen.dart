@@ -94,18 +94,6 @@ class SettingsScreen extends GetView<SettingsController> {
               ),
             ]),
 
-            const SizedBox(height: 25),
-
-            _settingsCard([
-              _navigationItem(
-                icon: Icons.logout_rounded,
-                title: 'Logout',
-                titleColor: AppColors.error,
-                iconColor: AppColors.error,
-                onTap: controller.showLogoutConfirmation,
-              ),
-            ]),
-
             const SizedBox(height: 30),
 
             Center(

@@ -13,7 +13,7 @@ class CertificatePreviewScreen extends GetView<CourseCompletionController> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Certificate', style: AppTextStyles.heading(size: 20)),
+        title: Text('Certificatessss', style: AppTextStyles.heading(size: 20)),
         backgroundColor: AppColors.background,
         elevation: 0,
       ),
