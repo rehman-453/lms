@@ -49,22 +49,7 @@ class MyLearningController extends GetxController {
   }
 
   void openCourse(Map<String, dynamic> enrolledCourse) {
-    final courseId = enrolledCourse['id'];
-
-    final matchingCourses = homeController.courses.where(
-      (course) => course['id'] == courseId,
-    );
-
-    if (matchingCourses.isEmpty) {
-      Get.snackbar(
-        'Course Not Found',
-        'Course details are currently unavailable.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
-
-    homeController.openCourse(matchingCourses.first);
+    homeController.openCourse(enrolledCourse);
   }
 
   void continueLearning(Map<String, dynamic> enrolledCourse) {
