@@ -270,7 +270,7 @@ class CertificatesScreen extends GetView<CertificatesController> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Student Name',
+                  certificate['studentName'] as String? ?? 'Student',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.heading(
                     size: 20,
@@ -358,23 +358,42 @@ class CertificatesScreen extends GetView<CertificatesController> {
                       ),
                     ),
                     const SizedBox(width: 10),
+
+                    // Download Button
                     Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          controller.downloadCertificate(certificate);
-                        },
-                        icon: const Icon(Icons.download_rounded, size: 17),
-                        label: const Text('Download'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(11),
+                      child: Obx(() {
+                        final downloading = controller.isDownloading.value;
+
+                        return ElevatedButton.icon(
+                          onPressed: downloading
+                              ? null
+                              : () {
+                                  controller.downloadCertificate(certificate);
+                                },
+                          icon: downloading
+                              ? const SizedBox(
+                                  height: 17,
+                                  width: 17,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.download_rounded, size: 17),
+                          label: Text(downloading ? 'Opening...' : 'Download'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: AppColors.primary
+                                .withValues(alpha: 0.6),
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(11),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      }),
                     ),
                   ],
                 ),

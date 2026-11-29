@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-// import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:lms/core/network/api_headers.dart';
 import 'package:lms/core/storage/local_storage.dart';
@@ -194,14 +194,29 @@ class ApiServices {
     String completeUrl, [
     bool isAccessToken = false,
   ]) async {
+    final headers = <String, String>{'Accept': 'application/pdf'};
+
+    if (isAccessToken) {
+      final token = LocalStorage.getData(key: LocalStorageKeys.accessTokenKey);
+
+      if (token == null || token.toString().isEmpty) {
+        throw Exception('Authentication token not found. Please login again.');
+      }
+
+      headers['Authorization'] = 'Bearer $token';
+    }
+
+    debugPrint('PDF Download URL: $completeUrl');
+
     final response = await http
-        .get(
-          Uri.parse(completeUrl),
-          headers: isAccessToken
-              ? ApiHeaders.headerWithTokenAndContentTypeJsonOnly()
-              : ApiHeaders.headerWithContentTypeJsonOnly(),
-        )
+        .get(Uri.parse(completeUrl), headers: headers)
         .timeout(_timeout);
+
+    debugPrint('PDF Response Status: ${response.statusCode}');
+    debugPrint(
+      'PDF Response Content-Type: ${response.headers['content-type']}',
+    );
+    debugPrint('PDF Response Size: ${response.bodyBytes.length}');
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return response;
@@ -210,4 +225,25 @@ class ApiServices {
     returnResponse(response);
     throw Exception('Certificate download failed.');
   }
+
+  // Future<http.Response> downloadMethod(
+  //   String completeUrl, [
+  //   bool isAccessToken = false,
+  // ]) async {
+  //   final response = await http
+  //       .get(
+  //         Uri.parse(completeUrl),
+  //         headers: isAccessToken
+  //             ? ApiHeaders.headerWithTokenAndContentTypeJsonOnly()
+  //             : ApiHeaders.headerWithContentTypeJsonOnly(),
+  //       )
+  //       .timeout(_timeout);
+
+  //   if (response.statusCode >= 200 && response.statusCode < 300) {
+  //     return response;
+  //   }
+
+  //   returnResponse(response);
+  //   throw Exception('Certificate download failed.');
+  // }
 }
