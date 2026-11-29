@@ -135,23 +135,20 @@ class ProfileScreen extends GetView<ProfileController> {
                 },
               ),
 
-              _item(
-                Icons.help_outline,
-                'Help & Support',
-                onTap: () {
-                  Get.toNamed(AppRoutes.support);
-                },
-              ),
-
+              // _item(
+              //   Icons.help_outline,
+              //   'Help & Support',
+              //   onTap: () {
+              //     Get.toNamed(AppRoutes.support);
+              //   },
+              // ),
               const SizedBox(height: 15),
 
               _item(
                 Icons.logout_rounded,
                 'Logout',
                 iconColor: AppColors.error,
-                onTap: () {
-                  controller.logout();
-                },
+                onTap: controller.showLogoutConfirmation,
               ),
             ],
           ),
