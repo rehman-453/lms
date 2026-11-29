@@ -73,4 +73,13 @@ class ApiEndpoints {
 
   // Change Password
   static const String changePasswordUrl = '$baseUrl/auth/change-password';
+
+  // Student Certificates
+  static const String studentCertificatesUrl = '$baseUrl/student/certificates';
+
+  static String studentCertificateDetailsUrl(dynamic certificateId) =>
+      '$baseUrl/student/certificates/$certificateId';
+
+  static String studentCertificateDownloadUrl(dynamic certificateId) =>
+      '$baseUrl/student/certificates/$certificateId/download';
 }

@@ -175,6 +175,40 @@ class CertificatesScreen extends GetView<CertificatesController> {
   // Certificate List
   Widget _buildCertificateList() {
     return Obx(() {
+      if (controller.isLoading.value) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 65),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+
+      if (controller.errorMessage.isNotEmpty &&
+          controller.certificates.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 65),
+          child: Column(
+            children: [
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 45,
+                color: Colors.redAccent,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                controller.errorMessage.value,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body(size: 12),
+              ),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: controller.fetchCertificates,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        );
+      }
+
       final items = controller.filteredCertificates;
 
       if (items.isEmpty) {

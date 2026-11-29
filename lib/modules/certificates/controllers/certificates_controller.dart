@@ -1,49 +1,39 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_services.dart';
 
 class CertificatesController extends GetxController {
-  final RxString selectedFilter = 'All'.obs;
+  final ApiServices _apiServices = ApiServices();
 
+  final RxString selectedFilter = 'All'.obs;
   final List<String> filters = ['All', 'Completed'];
 
-  final RxList<Map<String, dynamic>> certificates = <Map<String, dynamic>>[
-    {
-      'id': 'CERT-2026-001',
-      'title': 'Flutter Development',
-      'subtitle': 'Mobile App Development',
-      'instructor': 'Ahmed Khan',
-      'issueDate': '15 Nov 2026',
-      'duration': '8 Weeks',
-      'grade': 'A+',
-      'status': 'Completed',
-      'color': 0xFF2F6BFF,
-      'icon': Icons.phone_android_rounded,
-    },
-    {
-      'id': 'CERT-2026-002',
-      'title': 'UI/UX Design Fundamentals',
-      'subtitle': 'User Interface & Experience Design',
-      'instructor': 'Sara Ahmed',
-      'issueDate': '02 Nov 2026',
-      'duration': '6 Weeks',
-      'grade': 'A',
-      'status': 'Completed',
-      'color': 0xFF8B5CF6,
-      'icon': Icons.design_services_rounded,
-    },
-    {
-      'id': 'CERT-2026-003',
-      'title': 'Laravel API Development',
-      'subtitle': 'Backend Web Development',
-      'instructor': 'Usman Ali',
-      'issueDate': '20 Oct 2026',
-      'duration': '10 Weeks',
-      'grade': 'A+',
-      'status': 'Completed',
-      'color': 0xFF20B486,
-      'icon': Icons.code_rounded,
-    },
-  ].obs;
+  final RxList<Map<String, dynamic>> certificates =
+      <Map<String, dynamic>>[].obs;
+
+  final RxBool isLoading = false.obs;
+  final RxBool isDownloading = false.obs;
+  final RxString errorMessage = ''.obs;
+
+  final List<int> _certificateColors = [
+    0xFF2F6BFF,
+    0xFF8B5CF6,
+    0xFF20B486,
+    0xFFE59A35,
+    0xFFE05B75,
+  ];
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchCertificates();
+  }
 
   List<Map<String, dynamic>> get filteredCertificates {
     if (selectedFilter.value == 'All') {
@@ -56,6 +46,140 @@ class CertificatesController extends GetxController {
   }
 
   int get totalCertificates => certificates.length;
+
+  Future<void> fetchCertificates() async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final response = await _apiServices.getMethod(
+        ApiEndpoints.studentCertificatesUrl,
+        true,
+      );
+
+      final decoded = jsonDecode(response);
+
+      dynamic responseData;
+
+      if (decoded is Map<String, dynamic>) {
+        responseData = decoded['data'];
+      } else {
+        responseData = decoded;
+      }
+
+      // Supports both data: [] and data: { certificates: [] }
+      if (responseData is Map<String, dynamic>) {
+        responseData =
+            responseData['certificates'] ?? responseData['data'] ?? [];
+      }
+
+      if (responseData is! List) {
+        throw Exception('Invalid certificates response.');
+      }
+
+      final List<Map<String, dynamic>> result = [];
+
+      for (int i = 0; i < responseData.length; i++) {
+        final item = Map<String, dynamic>.from(responseData[i]);
+
+        final course = item['course'] is Map
+            ? Map<String, dynamic>.from(item['course'])
+            : <String, dynamic>{};
+
+        final instructor = item['instructor'] is Map
+            ? Map<String, dynamic>.from(item['instructor'])
+            : <String, dynamic>{};
+
+        final student = item['student'] is Map
+            ? Map<String, dynamic>.from(item['student'])
+            : <String, dynamic>{};
+
+        final issuedAt = item['issued_at']?.toString() ?? '';
+
+        result.add({
+          'certificateId': item['id'],
+          'id': item['certificate_number']?.toString() ?? '',
+          'title':
+              course['title']?.toString() ??
+              item['course_title']?.toString() ??
+              item['course']?.toString() ??
+              'Course Certificate',
+          'subtitle':
+              course['description']?.toString() ??
+              item['subtitle']?.toString() ??
+              'Course Completion',
+          'studentName':
+              student['name']?.toString() ??
+              item['student_name']?.toString() ??
+              'Student',
+          'instructor':
+              instructor['name']?.toString() ??
+              item['instructor_name']?.toString() ??
+              'Not available',
+          'issueDate': _formatDate(issuedAt),
+          'duration': item['duration']?.toString() ?? 'Not available',
+          'grade': _formatGrade(item['grade']),
+          'status': 'Completed',
+          'color': _certificateColors[i % _certificateColors.length],
+          'icon': Icons.workspace_premium_rounded,
+        });
+      }
+
+      certificates.assignAll(result);
+    } catch (e) {
+      errorMessage.value = _cleanError(e);
+
+      Get.snackbar(
+        'Error',
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(15),
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  String _formatDate(String value) {
+    if (value.isEmpty) return 'Not available';
+
+    try {
+      final date = DateTime.parse(value).toLocal();
+
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
+
+      return '${date.day} ${months[date.month - 1]} ${date.year}';
+    } catch (_) {
+      return value;
+    }
+  }
+
+  String _formatGrade(dynamic value) {
+    if (value == null) return 'N/A';
+
+    final grade = double.tryParse(value.toString());
+
+    if (grade == null) return value.toString();
+
+    return '${grade.toStringAsFixed(2)}%';
+  }
+
+  String _cleanError(Object error) {
+    return error.toString().replaceFirst('Exception: ', '');
+  }
 
   void changeFilter(String filter) {
     selectedFilter.value = filter;
@@ -92,10 +216,12 @@ class CertificatesController extends GetxController {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Get.back();
-                    downloadCertificate(certificate);
-                  },
+                  onPressed: isDownloading.value
+                      ? null
+                      : () {
+                          Get.back();
+                          downloadCertificate(certificate);
+                        },
                   child: const Text('Download Certificate'),
                 ),
               ),
@@ -107,7 +233,7 @@ class CertificatesController extends GetxController {
     );
   }
 
-  Widget _detailRow(String label, String value) {
+  Widget _detailRow(String label, dynamic value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -123,7 +249,7 @@ class CertificatesController extends GetxController {
           Expanded(
             flex: 3,
             child: Text(
-              value,
+              value?.toString() ?? 'Not available',
               textAlign: TextAlign.end,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
@@ -133,12 +259,56 @@ class CertificatesController extends GetxController {
     );
   }
 
-  void downloadCertificate(Map<String, dynamic> certificate) {
-    Get.snackbar(
-      'Download Pending',
-      'PDF download will be available after API integration.',
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(15),
-    );
+  Future<void> downloadCertificate(Map<String, dynamic> certificate) async {
+    if (isDownloading.value) return;
+
+    try {
+      isDownloading.value = true;
+
+      final certificateId = certificate['certificateId'];
+
+      if (certificateId == null) {
+        throw Exception('Certificate ID is missing.');
+      }
+
+      final response = await _apiServices.downloadMethod(
+        ApiEndpoints.studentCertificateDownloadUrl(certificateId),
+        true,
+      );
+
+      if (response.bodyBytes.isEmpty) {
+        throw Exception('The downloaded PDF is empty.');
+      }
+
+      final directory = await getApplicationDocumentsDirectory();
+
+      final certificateNumber = certificate['id']?.toString() ?? 'certificate';
+
+      final safeFileName = certificateNumber.replaceAll(
+        RegExp(r'[^a-zA-Z0-9_-]'),
+        '_',
+      );
+
+      final file = File('${directory.path}/$safeFileName.pdf');
+
+      await file.writeAsBytes(response.bodyBytes, flush: true);
+
+      Get.snackbar(
+        'Download Successful',
+        'Certificate saved at: ${file.path}',
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 5),
+        margin: const EdgeInsets.all(15),
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Download Failed',
+        _cleanError(e),
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(15),
+      );
+    } finally {
+      isDownloading.value = false;
+    }
   }
 }

@@ -189,4 +189,25 @@ class ApiServices {
 
     return returnResponse(response);
   }
+
+  Future<http.Response> downloadMethod(
+    String completeUrl, [
+    bool isAccessToken = false,
+  ]) async {
+    final response = await http
+        .get(
+          Uri.parse(completeUrl),
+          headers: isAccessToken
+              ? ApiHeaders.headerWithTokenAndContentTypeJsonOnly()
+              : ApiHeaders.headerWithContentTypeJsonOnly(),
+        )
+        .timeout(_timeout);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response;
+    }
+
+    returnResponse(response);
+    throw Exception('Certificate download failed.');
+  }
 }
