@@ -6,11 +6,6 @@ import '../../../app/theme/app_colors.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/home_tutorial_controller.dart';
 
-// import '../../courses/views/courses_screen.dart';
-// import '../../favorites/views/favorites_screen.dart';
-// import '../../progress/views/progress_screen.dart';
-// import '../../profile/views/profile_screen.dart';
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -263,66 +258,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Widget _buildHeader() {
-  //   return Container(
-  //     key: tutorialController.welcomeKey,
-  //     child: Row(
-  //       children: [
-  //         Expanded(
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               const Text(
-  //                 'Good to see you,',
-  //                 style: TextStyle(
-  //                   fontSize: 13,
-  //                   color: AppColors.textSecondary,
-  //                   fontWeight: FontWeight.w500,
-  //                 ),
-  //               ),
-  //               const SizedBox(height: 5),
-  //               Obx(
-  //                 () => Text(
-  //                   '${controller.studentName.value} 👋',
-  //                   style: const TextStyle(
-  //                     fontSize: 23,
-  //                     fontWeight: FontWeight.w800,
-  //                     color: AppColors.textPrimary,
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //         _iconButton(
-  //           icon: Icons.notifications_none_rounded,
-  //           onTap: controller.openNotifications,
-  //         ),
-  //         const SizedBox(width: 10),
-  //         Obx(() {
-  //           final name = controller.studentName.value;
-
-  //           return GestureDetector(
-  //             onTap: controller.openProfile,
-  //             child: CircleAvatar(
-  //               radius: 23,
-  //               backgroundColor: AppColors.lightBlue,
-  //               child: Text(
-  //                 name.isNotEmpty ? name[0].toUpperCase() : 'S',
-  //                 style: const TextStyle(
-  //                   color: AppColors.primary,
-  //                   fontSize: 18,
-  //                   fontWeight: FontWeight.bold,
-  //                 ),
-  //               ),
-  //             ),
-  //           );
-  //         }),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   // --------------------------------------------------
   // SEARCH BAR
   // --------------------------------------------------
@@ -354,24 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
               fontSize: 13,
               fillColor: Colors.transparent,
 
-              prefixIcon: const Icon(
-                Icons.search,
-                color: AppColors.textSecondary,
-                size: 20,
-              ),
-
               textInputAction: TextInputAction.search,
-              // decoration: const InputDecoration(
-              //   hintText: 'Search courses, topics...',
-              //   hintStyle: TextStyle(
-              //     color: AppColors.textSecondary,
-              //     fontSize: 13,
-              //   ),
-              //   border: InputBorder.none,
-              //   enabledBorder: InputBorder.none,
-              //   focusedBorder: InputBorder.none,
-              //   isCollapsed: true,
-              // ),
             ),
           ),
           const Icon(Icons.tune_rounded, color: AppColors.primary, size: 22),
