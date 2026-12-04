@@ -48,7 +48,7 @@ class NotificationService {
 
     // Initialize local notifications
     const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('app_icon');
+        AndroidInitializationSettings('notification_icon');
 
     const InitializationSettings initializationSettings =
         InitializationSettings(android: androidSettings);
