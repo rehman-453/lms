@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/lesson_player_controller.dart';
 
 class LessonPlayerScreen extends GetView<LessonPlayerController> {
@@ -12,18 +10,21 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: _buildHeader()),
-            SliverToBoxAdapter(child: _buildVideoPlayer()),
-            SliverToBoxAdapter(child: _buildLessonInfo()),
-            SliverToBoxAdapter(child: _buildLessonActions()),
-            SliverToBoxAdapter(child: _buildProgress()),
-            SliverToBoxAdapter(child: _buildCurriculum()),
-            SliverToBoxAdapter(child: _buildStartQuizButton()),
+            SliverToBoxAdapter(child: _buildHeader(context)),
+            SliverToBoxAdapter(child: _buildVideoPlayer(context)),
+            SliverToBoxAdapter(child: _buildLessonInfo(context)),
+            SliverToBoxAdapter(child: _buildLessonActions(context)),
+            SliverToBoxAdapter(child: _buildProgress(context)),
+            SliverToBoxAdapter(child: _buildCurriculum(context)),
+            SliverToBoxAdapter(child: _buildStartQuizButton(context)),
             const SliverToBoxAdapter(child: SizedBox(height: 20)),
           ],
         ),
@@ -31,21 +32,31 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     );
   }
 
+  // --------------------------------------------------
   // HEADER
-  Widget _buildHeader() {
+  // --------------------------------------------------
+
+  Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 20, 15),
       child: Row(
         children: [
           IconButton(
-            onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: Get.back,
+            icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
           ),
           Expanded(
             child: Text(
               'Lesson Player',
               textAlign: TextAlign.center,
-              style: AppTextStyles.heading(size: 17),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: colors.onSurface,
+              ),
             ),
           ),
           const SizedBox(width: 45),
@@ -54,8 +65,13 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     );
   }
 
+  // --------------------------------------------------
   // VIDEO PLAYER
-  Widget _buildVideoPlayer() {
+  // --------------------------------------------------
+
+  Widget _buildVideoPlayer(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Obx(() {
       final loading = controller.isLoading.value;
       final error = controller.hasError.value;
@@ -91,6 +107,7 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                       ),
                     ),
                   ),
+
                   Obx(
                     () => IconButton(
                       onPressed: controller.togglePlayPause,
@@ -103,11 +120,12 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                       ),
                     ),
                   ),
+
                   Positioned(
                     left: 12,
                     right: 12,
                     bottom: 8,
-                    child: _buildVideoControls(),
+                    child: _buildVideoControls(context),
                   ),
                 ],
               ),
@@ -115,7 +133,10 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     });
   }
 
+  // --------------------------------------------------
   // VIDEO ERROR
+  // --------------------------------------------------
+
   Widget _buildVideoError() {
     return Center(
       child: Padding(
@@ -152,8 +173,13 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     );
   }
 
+  // --------------------------------------------------
   // VIDEO CONTROLS
-  Widget _buildVideoControls() {
+  // --------------------------------------------------
+
+  Widget _buildVideoControls(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Obx(() {
       final position = controller.videoPosition.value;
       final duration = controller.videoDuration.value;
@@ -164,7 +190,7 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
       return Column(
         children: [
           SliderTheme(
-            data: SliderTheme.of(Get.context!).copyWith(
+            data: SliderTheme.of(context).copyWith(
               trackHeight: 3,
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
@@ -173,21 +199,28 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
               value: currentPosition,
               min: 0,
               max: maxDuration,
-              activeColor: AppColors.primary,
+              activeColor: theme.colorScheme.primary,
               inactiveColor: Colors.white38,
               onChanged: controller.seekVideo,
             ),
           ),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 controller.formatDuration(position),
-                style: AppTextStyles.body(size: 10, color: Colors.white),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 10,
+                  color: Colors.white,
+                ),
               ),
               Text(
                 controller.formatDuration(duration),
-                style: AppTextStyles.body(size: 10, color: Colors.white),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 10,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
@@ -196,8 +229,14 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     });
   }
 
+  // --------------------------------------------------
   // LESSON INFORMATION
-  Widget _buildLessonInfo() {
+  // --------------------------------------------------
+
+  Widget _buildLessonInfo(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final lesson = controller.currentLesson;
 
@@ -208,18 +247,32 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
           children: [
             Text(
               controller.course['title']?.toString() ?? 'My Course',
-              style: AppTextStyles.body(size: 12),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             ),
+
             const SizedBox(height: 8),
+
             Text(
               lesson['title']?.toString() ?? 'Lesson',
-              style: AppTextStyles.heading(size: 20),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
             ),
+
             const SizedBox(height: 8),
+
             Text(
               'Lesson ${controller.currentLessonIndex.value + 1} '
               'of ${controller.totalLessons}',
-              style: AppTextStyles.body(size: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -227,8 +280,13 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     });
   }
 
+  // --------------------------------------------------
   // PREVIOUS / NEXT LESSON
-  Widget _buildLessonActions() {
+  // --------------------------------------------------
+
+  Widget _buildLessonActions(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Obx(() {
       final currentIndex = controller.currentLessonIndex.value;
       final totalLessons = controller.totalLessons;
@@ -246,8 +304,8 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                 icon: const Icon(Icons.skip_previous_rounded),
                 label: const Text('Previous'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  foregroundColor: colors.primary,
+                  side: BorderSide(color: colors.outline),
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -255,17 +313,19 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                 ),
               ),
             ),
+
             const SizedBox(width: 10),
+
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: canGoNext ? controller.nextLesson : null,
                 icon: const Icon(Icons.skip_next_rounded),
                 label: const Text('Next Lesson'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppColors.primary.withValues(
-                    alpha: 0.35,
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                  disabledBackgroundColor: colors.primary.withValues(
+                    alpha: 0.25,
                   ),
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -281,8 +341,14 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     });
   }
 
+  // --------------------------------------------------
   // COURSE PROGRESS
-  Widget _buildProgress() {
+  // --------------------------------------------------
+
+  Widget _buildProgress(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final progress = controller.progress.clamp(0.0, 1.0);
       final completed = controller.isCurrentLessonCompleted;
@@ -292,9 +358,9 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: colors.outline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,35 +370,50 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                 Expanded(
                   child: Text(
                     'Course Progress',
-                    style: AppTextStyles.heading(size: 14),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSurface,
+                    ),
                   ),
                 ),
+
                 Text(
                   '${(progress * 100).round()}%',
-                  style: AppTextStyles.heading(
-                    size: 14,
-                    color: AppColors.primary,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: colors.primary,
                   ),
                 ),
               ],
             ),
+
             const SizedBox(height: 12),
+
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: AppColors.lightBlue,
-                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                backgroundColor: colors.surfaceContainerHighest,
+                valueColor: AlwaysStoppedAnimation(colors.primary),
               ),
             ),
+
             const SizedBox(height: 12),
+
             Text(
               '${controller.completedCount} of '
               '${controller.totalLessons} lessons completed',
-              style: AppTextStyles.body(size: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             ),
+
             const SizedBox(height: 14),
+
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -340,10 +421,13 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                     ? null
                     : controller.markAsCompleted,
                 icon: saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 18,
                         width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.primary,
+                        ),
                       )
                     : Icon(
                         completed
@@ -374,8 +458,14 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     });
   }
 
+  // --------------------------------------------------
   // COURSE CURRICULUM
-  Widget _buildCurriculum() {
+  // --------------------------------------------------
+
+  Widget _buildCurriculum(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 25, 20, 0),
       child: Column(
@@ -386,16 +476,26 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
               Expanded(
                 child: Text(
                   'Course Content',
-                  style: AppTextStyles.heading(size: 18),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onSurface,
+                  ),
                 ),
               ),
+
               Text(
                 '${controller.totalLessons} lessons',
-                style: AppTextStyles.body(size: 12),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
+
           const SizedBox(height: 15),
+
           Obx(() {
             return Column(
               children: List.generate(controller.lessons.length, (index) {
@@ -412,10 +512,12 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: selected ? AppColors.lightBlue : AppColors.white,
+                      color: selected
+                          ? colors.primaryContainer
+                          : colors.surface,
                       borderRadius: BorderRadius.circular(13),
                       border: Border.all(
-                        color: selected ? AppColors.primary : AppColors.border,
+                        color: selected ? colors.primary : colors.outline,
                       ),
                     ),
                     child: Row(
@@ -426,12 +528,12 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                               : selected
                               ? Icons.play_circle_fill_rounded
                               : Icons.play_circle_outline_rounded,
-                          color: completed
-                              ? AppColors.success
-                              : AppColors.primary,
+                          color: completed ? AppColors.success : colors.primary,
                           size: 23,
                         ),
+
                         const SizedBox(width: 12),
+
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,24 +542,30 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                                 lesson['title']?.toString() ?? 'Lesson',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.body(
-                                  size: 13,
-                                  weight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.onSurface,
                                 ),
                               ),
+
                               const SizedBox(height: 5),
+
                               Text(
                                 lesson['duration']?.toString() ?? '',
-                                style: AppTextStyles.body(size: 11),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11,
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
                         ),
+
                         if (selected)
-                          const Icon(
+                          Icon(
                             Icons.equalizer_rounded,
-                            color: AppColors.primary,
+                            color: colors.primary,
                             size: 20,
                           ),
                       ],
@@ -472,8 +580,14 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
     );
   }
 
+  // --------------------------------------------------
   // START QUIZ
-  Widget _buildStartQuizButton() {
+  // --------------------------------------------------
+
+  Widget _buildStartQuizButton(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final allLessonsCompleted =
           controller.totalLessons > 0 &&
@@ -483,9 +597,9 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
         margin: const EdgeInsets.fromLTRB(20, 25, 20, 0),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: colors.outline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,37 +610,50 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                   height: 44,
                   width: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.lightBlue,
+                    color: colors.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.quiz_rounded,
-                    color: AppColors.primary,
+                    color: colors.primary,
                     size: 24,
                   ),
                 ),
+
                 const SizedBox(width: 12),
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Test Your Knowledge',
-                        style: AppTextStyles.heading(size: 15),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
                       ),
+
                       const SizedBox(height: 4),
+
                       Text(
                         allLessonsCompleted
                             ? 'Complete the quiz to finish your course.'
                             : 'Complete all lessons to unlock the quiz.',
-                        style: AppTextStyles.body(size: 11),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
+
             const SizedBox(height: 16),
+
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -541,12 +668,12 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  disabledBackgroundColor: AppColors.primary.withValues(
-                    alpha: 0.35,
+                  backgroundColor: colors.primary,
+                  disabledBackgroundColor: colors.primary.withValues(
+                    alpha: 0.25,
                   ),
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: Colors.white,
+                  foregroundColor: colors.onPrimary,
+                  disabledForegroundColor: colors.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lms/app/routes/app_routes.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
+import '../../../app/routes/app_routes.dart';
+import '../../../app/theme/theme_controller.dart';
 import '../controllers/settings_controller.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
@@ -11,29 +10,35 @@ class SettingsScreen extends GetView<SettingsController> {
 
   @override
   Widget build(BuildContext context) {
+    final themeController = Get.find<ThemeController>();
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: AppColors.textPrimary,
-          ),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
-        title: Text('Settings', style: AppTextStyles.heading(size: 22)),
+        title: Text(
+          'Settings',
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
       ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionTitle('ACCOUNT'),
-            _settingsCard([
+            _sectionTitle(context, 'ACCOUNT'),
+
+            const SizedBox(height: 10),
+
+            _settingsCard(context, [
               _navigationItem(
+                context,
                 icon: Icons.person_outline,
                 title: 'Edit Profile',
                 subtitle: 'Update your personal information',
@@ -41,8 +46,11 @@ class SettingsScreen extends GetView<SettingsController> {
                   Get.toNamed(AppRoutes.editProfile);
                 },
               ),
-              _divider(),
+
+              _divider(context),
+
               _navigationItem(
+                context,
                 icon: Icons.lock_outline,
                 title: 'Change Password',
                 subtitle: 'Update your account password',
@@ -54,10 +62,33 @@ class SettingsScreen extends GetView<SettingsController> {
 
             const SizedBox(height: 25),
 
-            _sectionTitle('APP PREFERENCES'),
-            _settingsCard([
+            _sectionTitle(context, 'APP PREFERENCES'),
+
+            const SizedBox(height: 10),
+
+            _settingsCard(context, [
+              // Dark Mode Switch.
               Obx(
                 () => _switchItem(
+                  context,
+                  icon: themeController.isDarkMode.value
+                      ? Icons.dark_mode_rounded
+                      : Icons.light_mode_rounded,
+                  title: 'Dark Mode',
+                  subtitle: themeController.isDarkMode.value
+                      ? 'Dark theme is enabled'
+                      : 'Light theme is enabled',
+                  value: themeController.isDarkMode.value,
+                  onChanged: themeController.setDarkMode,
+                ),
+              ),
+
+              _divider(context),
+
+              // Push Notifications Switch.
+              Obx(
+                () => _switchItem(
+                  context,
                   icon: Icons.notifications_none_rounded,
                   title: 'Push Notifications',
                   subtitle: 'Receive course and learning updates',
@@ -65,26 +96,17 @@ class SettingsScreen extends GetView<SettingsController> {
                   onChanged: controller.toggleNotifications,
                 ),
               ),
-              _divider(),
             ]),
 
             const SizedBox(height: 25),
 
-            _sectionTitle('SUPPORT & INFORMATION'),
-            _settingsCard([
-              // _navigationItem(
-              //   icon: Icons.privacy_tip_outlined,
-              //   title: 'Privacy Policy',
-              //   onTap: () => controller.showComingSoon('Privacy Policy'),
-              // ),
-              // _divider(),
-              // _navigationItem(
-              //   icon: Icons.description_outlined,
-              //   title: 'Terms & Conditions',
-              //   onTap: () => controller.showComingSoon('Terms & Conditions'),
-              // ),
-              // _divider(),
+            _sectionTitle(context, 'SUPPORT & INFORMATION'),
+
+            const SizedBox(height: 10),
+
+            _settingsCard(context, [
               _navigationItem(
+                context,
                 icon: Icons.info_outline,
                 title: 'About App',
                 subtitle: 'LMS v1.0.0',
@@ -99,7 +121,7 @@ class SettingsScreen extends GetView<SettingsController> {
             Center(
               child: Text(
                 'LMS • Version 1.0.0',
-                style: AppTextStyles.body(size: 12),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           ],
@@ -108,88 +130,113 @@ class SettingsScreen extends GetView<SettingsController> {
     );
   }
 
-  Widget _sectionTitle(String title) {
+  Widget _sectionTitle(BuildContext context, String title) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: AppTextStyles.body(
-          size: 11,
-          weight: FontWeight.bold,
-          color: AppColors.textSecondary,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.8,
+          color: colors.onSurfaceVariant,
         ),
       ),
     );
   }
 
-  Widget _settingsCard(List<Widget> children) {
+  Widget _settingsCard(BuildContext context, List<Widget> children) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(children: children),
     );
   }
 
-  Widget _divider() {
-    return const Divider(
+  Widget _divider(BuildContext context) {
+    return Divider(
       height: 1,
       thickness: 1,
       indent: 55,
       endIndent: 15,
-      color: AppColors.border,
+      color: Theme.of(context).dividerColor,
     );
   }
 
-  Widget _navigationItem({
+  Widget _navigationItem(
+    BuildContext context, {
     required IconData icon,
     required String title,
     String? subtitle,
     required VoidCallback onTap,
-    Color iconColor = AppColors.primary,
-    Color titleColor = AppColors.textPrimary,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      leading: Icon(icon, color: iconColor, size: 23),
+      leading: Icon(icon, color: colors.primary, size: 23),
       title: Text(
         title,
-        style: AppTextStyles.body(color: titleColor, weight: FontWeight.w600),
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       subtitle: subtitle == null
           ? null
-          : Text(subtitle, style: AppTextStyles.body(size: 12)),
-      trailing: const Icon(
+          : Text(
+              subtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+      trailing: Icon(
         Icons.chevron_right_rounded,
-        color: AppColors.textSecondary,
+        color: colors.onSurfaceVariant,
       ),
       onTap: onTap,
     );
   }
 
-  Widget _switchItem({
+  Widget _switchItem(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      leading: Icon(icon, color: AppColors.primary, size: 23),
+      leading: Icon(icon, color: colors.primary, size: 23),
       title: Text(
         title,
-        style: AppTextStyles.body(
-          color: AppColors.textPrimary,
-          weight: FontWeight.w600,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: Text(subtitle, style: AppTextStyles.body(size: 12)),
+      subtitle: Text(
+        subtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
+      ),
       trailing: Switch.adaptive(
         value: value,
-        activeTrackColor: AppColors.primary,
+        activeTrackColor: colors.primary,
         onChanged: onChanged,
       ),
     );

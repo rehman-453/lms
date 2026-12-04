@@ -1,37 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import 'package:lms/modules/profile/controllers/profile_controller.dart';
 
 import '../../../app/routes/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 
 class ProfileScreen extends GetView<ProfileController> {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              _buildHeader(context),
 
               const SizedBox(height: 30),
 
-              // Profile Information (Dynamic)
+              // Dynamic Profile Information.
               Center(
                 child: Obx(() {
                   if (controller.isLoadingProfile.value) {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
+                      child: CircularProgressIndicator(),
                     );
                   }
 
@@ -43,7 +43,7 @@ class ProfileScreen extends GetView<ProfileController> {
                     children: [
                       CircleAvatar(
                         radius: 45,
-                        backgroundColor: AppColors.lightBlue,
+                        backgroundColor: colors.primaryContainer,
                         backgroundImage: imageUrl.isNotEmpty
                             ? NetworkImage(imageUrl)
                             : null,
@@ -55,10 +55,10 @@ class ProfileScreen extends GetView<ProfileController> {
                               }
                             : null,
                         child: imageUrl.isEmpty
-                            ? const Icon(
+                            ? Icon(
                                 Icons.person,
                                 size: 45,
-                                color: AppColors.primary,
+                                color: colors.primary,
                               )
                             : null,
                       ),
@@ -67,10 +67,19 @@ class ProfileScreen extends GetView<ProfileController> {
 
                       Text(
                         userName.isNotEmpty ? userName : 'Student',
-                        style: AppTextStyles.heading(size: 20),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: colors.onSurface,
+                        ),
                       ),
 
-                      Text(userEmail, style: AppTextStyles.body()),
+                      Text(
+                        userEmail,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   );
                 }),
@@ -78,14 +87,12 @@ class ProfileScreen extends GetView<ProfileController> {
 
               const SizedBox(height: 30),
 
-              Text(
-                'ACCOUNT',
-                style: AppTextStyles.body(size: 11, weight: FontWeight.bold),
-              ),
+              _sectionTitle(context, 'ACCOUNT'),
 
               const SizedBox(height: 10),
 
               _item(
+                context,
                 Icons.person_outline,
                 'Personal Information',
                 onTap: () {
@@ -94,6 +101,7 @@ class ProfileScreen extends GetView<ProfileController> {
               ),
 
               _item(
+                context,
                 Icons.school_outlined,
                 'My Learning',
                 onTap: () {
@@ -102,6 +110,7 @@ class ProfileScreen extends GetView<ProfileController> {
               ),
 
               _item(
+                context,
                 Icons.workspace_premium_outlined,
                 'My Certificates',
                 onTap: () {
@@ -109,8 +118,8 @@ class ProfileScreen extends GetView<ProfileController> {
                 },
               ),
 
-              // Temporary testing navigation
               _item(
+                context,
                 Icons.emoji_events_outlined,
                 'Course Completion',
                 onTap: () {
@@ -118,16 +127,14 @@ class ProfileScreen extends GetView<ProfileController> {
                 },
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(height: 20),
 
-              Text(
-                'PREFERENCES',
-                style: AppTextStyles.body(size: 11, weight: FontWeight.bold),
-              ),
+              _sectionTitle(context, 'PREFERENCES'),
 
               const SizedBox(height: 10),
 
               _item(
+                context,
                 Icons.settings_outlined,
                 'Settings',
                 onTap: () {
@@ -135,19 +142,13 @@ class ProfileScreen extends GetView<ProfileController> {
                 },
               ),
 
-              // _item(
-              //   Icons.help_outline,
-              //   'Help & Support',
-              //   onTap: () {
-              //     Get.toNamed(AppRoutes.support);
-              //   },
-              // ),
-              const SizedBox(height: 15),
+              const SizedBox(height: 20),
 
               _item(
+                context,
                 Icons.logout_rounded,
                 'Logout',
-                iconColor: AppColors.error,
+                iconColor: colors.error,
                 onTap: controller.showLogoutConfirmation,
               ),
             ],
@@ -157,30 +158,51 @@ class ProfileScreen extends GetView<ProfileController> {
     );
   }
 
+  Widget _sectionTitle(BuildContext context, String title) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Text(
+      title,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        fontSize: 11,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 0.8,
+        color: colors.onSurfaceVariant,
+      ),
+    );
+  }
+
   Widget _item(
+    BuildContext context,
     IconData icon,
     String title, {
     required VoidCallback onTap,
-    Color iconColor = AppColors.primary,
+    Color? iconColor,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: iconColor),
+      leading: Icon(icon, color: iconColor ?? colors.primary),
       title: Text(
         title,
-        style: AppTextStyles.body(
-          color: AppColors.textPrimary,
-          weight: FontWeight.w600,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w600,
         ),
       ),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+      trailing: Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
       onTap: onTap,
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 18),
       child: Row(
         children: [
           InkWell(
@@ -190,15 +212,28 @@ class ProfileScreen extends GetView<ProfileController> {
               height: 42,
               width: 42,
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colors.outline),
               ),
-              child: const Icon(Icons.arrow_back_rounded, size: 20),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                size: 20,
+                color: colors.onSurface,
+              ),
             ),
           ),
+
           const SizedBox(width: 14),
-          Text('My Profile', style: AppTextStyles.heading(size: 22)),
+
+          Text(
+            'My Profile',
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: colors.onSurface,
+            ),
+          ),
         ],
       ),
     );
