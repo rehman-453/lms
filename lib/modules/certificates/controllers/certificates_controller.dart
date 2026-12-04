@@ -36,6 +36,8 @@ class CertificatesController extends GetxController {
     fetchCertificates();
   }
 
+  // Filtered Certificates
+
   List<Map<String, dynamic>> get filteredCertificates {
     if (selectedFilter.value == 'All') {
       return certificates.toList();
@@ -46,7 +48,11 @@ class CertificatesController extends GetxController {
         .toList();
   }
 
+  // Total Certificates
+
   int get totalCertificates => certificates.length;
+
+  // Fetch Certificates
 
   Future<void> fetchCertificates() async {
     try {
@@ -140,6 +146,8 @@ class CertificatesController extends GetxController {
     }
   }
 
+  // Format Certificate Date
+
   String _formatDate(String value) {
     if (value.isEmpty) return 'Not available';
 
@@ -167,6 +175,8 @@ class CertificatesController extends GetxController {
     }
   }
 
+  // Format Grade
+
   String _formatGrade(dynamic value) {
     if (value == null) return 'N/A';
 
@@ -177,69 +187,281 @@ class CertificatesController extends GetxController {
     return '${grade.toStringAsFixed(2)}%';
   }
 
+  // Clean Error Message
+
   String _cleanError(Object error) {
     return error.toString().replaceFirst('Exception: ', '');
   }
 
+  // Change Filter
+
   void changeFilter(String filter) {
-    selectedFilter.value = filter;
+    if (filters.contains(filter)) {
+      selectedFilter.value = filter;
+    }
   }
 
+  // Certificate Details Dialog - Theme Aware
+
   void showCertificateDetails(Map<String, dynamic> certificate) {
+    final certificateColor = Color(
+      certificate['color'] is int ? certificate['color'] as int : 0xFF2F6BFF,
+    );
+
     Get.dialog(
-      Dialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.workspace_premium_rounded,
-                color: Color(certificate['color'] as int),
-                size: 55,
+      Builder(
+        builder: (dialogContext) {
+          final theme = Theme.of(dialogContext);
+          final colors = theme.colorScheme;
+
+          final studentName =
+              certificate['studentName']?.toString() ?? 'Student';
+
+          final title =
+              certificate['title']?.toString() ?? 'Course Certificate';
+
+          final certificateId =
+              certificate['id']?.toString() ?? 'Not available';
+
+          final instructor =
+              certificate['instructor']?.toString() ?? 'Not available';
+
+          final issueDate =
+              certificate['issueDate']?.toString() ?? 'Not available';
+
+          final duration =
+              certificate['duration']?.toString() ?? 'Not available';
+
+          final grade = certificate['grade']?.toString() ?? 'N/A';
+
+          final iconBackground = Color.alphaBlend(
+            certificateColor.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10,
+            ),
+            colors.surface,
+          );
+
+          return Dialog(
+            backgroundColor: colors.surface,
+            surfaceTintColor: Colors.transparent,
+            elevation: 8,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: BorderSide(color: colors.outline),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 420,
+                maxHeight: MediaQuery.of(dialogContext).size.height * 0.78,
               ),
-              const SizedBox(height: 14),
-              const Text(
-                'Certificate Details',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 18),
-              _detailRow('Course', certificate['title']),
-              _detailRow('Certificate ID', certificate['id']),
-              _detailRow('Instructor', certificate['instructor']),
-              _detailRow('Issue Date', certificate['issueDate']),
-              _detailRow('Duration', certificate['duration']),
-              _detailRow('Grade', certificate['grade']),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: Obx(
-                  () => ElevatedButton(
-                    onPressed: isDownloading.value
-                        ? null
-                        : () {
-                            Get.back();
-                            downloadCertificate(certificate);
-                          },
-                    child: isDownloading.value
-                        ? const CircularProgressIndicator()
-                        : const Text('Download Certificate'),
-                  ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Close Button
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        onPressed: Get.back,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+
+                    // Certificate Icon
+                    Container(
+                      height: 76,
+                      width: 76,
+                      decoration: BoxDecoration(
+                        color: iconBackground,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Icon(
+                        Icons.workspace_premium_rounded,
+                        color: certificateColor,
+                        size: 43,
+                      ),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    // Dialog Title
+                    Text(
+                      'Certificate Details',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    Text(
+                      'Your learning achievement',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    // Course Name
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: iconBackground,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: certificateColor.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'COURSE',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            studentName,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 12,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // Certificate Information
+                    _detailRow(dialogContext, 'Certificate ID', certificateId),
+                    _detailRow(dialogContext, 'Instructor', instructor),
+                    _detailRow(dialogContext, 'Issue Date', issueDate),
+                    _detailRow(dialogContext, 'Duration', duration),
+                    _detailRow(
+                      dialogContext,
+                      'Grade',
+                      grade,
+                      valueColor: certificateColor,
+                    ),
+                    _detailRow(
+                      dialogContext,
+                      'Status',
+                      certificate['status']?.toString() ?? 'Completed',
+                      valueColor: const Color(0xFF20B486),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    // Download Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: Obx(() {
+                        final downloading = isDownloading.value;
+
+                        return ElevatedButton.icon(
+                          onPressed: downloading
+                              ? null
+                              : () {
+                                  Get.back();
+                                  downloadCertificate(certificate);
+                                },
+                          icon: downloading
+                              ? SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colors.onPrimary,
+                                  ),
+                                )
+                              : const Icon(Icons.download_rounded, size: 19),
+                          label: Text(
+                            downloading
+                                ? 'Downloading...'
+                                : 'Download Certificate',
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                            disabledBackgroundColor: colors.primary.withValues(
+                              alpha: 0.55,
+                            ),
+                            disabledForegroundColor: colors.onPrimary
+                                .withValues(alpha: 0.75),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // Close Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: Get.back,
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.onSurfaceVariant,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        child: const Text('Close'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              TextButton(onPressed: Get.back, child: const Text('Close')),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
+      barrierDismissible: true,
     );
   }
 
-  Widget _detailRow(String label, dynamic value) {
+  // Certificate Detail Row - Theme Aware
+
+  Widget _detailRow(
+    BuildContext context,
+    String label,
+    dynamic value, {
+    Color? valueColor,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -247,15 +469,23 @@ class CertificatesController extends GetxController {
             flex: 2,
             child: Text(
               label,
-              style: const TextStyle(color: Color(0xFF7B8496), fontSize: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
+              ),
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
             flex: 3,
             child: Text(
               value?.toString() ?? 'Not available',
               textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: valueColor ?? colors.onSurface,
+              ),
             ),
           ),
         ],
@@ -264,6 +494,7 @@ class CertificatesController extends GetxController {
   }
 
   // Checks whether PDF signature exists near the beginning of the file.
+
   bool _hasPdfSignature(List<int> bytes) {
     const signature = [0x25, 0x50, 0x44, 0x46, 0x2D];
 
@@ -289,6 +520,7 @@ class CertificatesController extends GetxController {
   }
 
   // Download, validate, save and open certificate PDF.
+
   Future<void> downloadCertificate(Map<String, dynamic> certificate) async {
     if (isDownloading.value) return;
 
@@ -325,17 +557,21 @@ class CertificatesController extends GetxController {
       }
 
       // Inspect actual response bytes.
+
       debugPrint('First 20 PDF Bytes: ${bytes.take(20).toList()}');
 
       debugPrint(
-        'First 20 PDF Bytes HEX: ${bytes.take(20).map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}',
+        'First 20 PDF Bytes HEX: '
+        '${bytes.take(20).map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}',
       );
 
       debugPrint(
-        'First 20 PDF Bytes TEXT: ${String.fromCharCodes(bytes.take(20))}',
+        'First 20 PDF Bytes TEXT: '
+        '${String.fromCharCodes(bytes.take(20))}',
       );
 
       // Validate PDF signature.
+
       final isValidPdf = _hasPdfSignature(bytes);
 
       debugPrint('PDF Signature Valid: $isValidPdf');
@@ -347,6 +583,7 @@ class CertificatesController extends GetxController {
       }
 
       // Get application documents directory.
+
       final directory = await getApplicationDocumentsDirectory();
 
       final certificateNumber = certificate['id']?.toString() ?? 'certificate';
@@ -359,6 +596,7 @@ class CertificatesController extends GetxController {
       final file = File('${directory.path}/$safeFileName.pdf');
 
       // Save PDF bytes.
+
       await file.writeAsBytes(bytes, flush: true);
 
       if (!await file.exists() || await file.length() == 0) {
@@ -369,6 +607,7 @@ class CertificatesController extends GetxController {
       debugPrint('PDF File Size: ${await file.length()} bytes');
 
       // Open PDF using installed PDF viewer.
+
       debugPrint('Opening PDF...');
 
       final openResult = await OpenFilex.open(

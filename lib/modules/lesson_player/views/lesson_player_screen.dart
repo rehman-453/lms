@@ -483,7 +483,6 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                   ),
                 ),
               ),
-
               Text(
                 '${controller.totalLessons} lessons',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -505,35 +504,89 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
 
                 final completed = controller.completedLessons.contains(index);
 
+                // Selected row background
+                final selectedBackground = Color.alphaBlend(
+                  colors.primary.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.24 : 0.10,
+                  ),
+                  colors.surface,
+                );
+
+                // Icon container background
+                final iconBackground = selected
+                    ? colors.primary
+                    : completed
+                    ? Color.alphaBlend(
+                        AppColors.success.withValues(alpha: 0.15),
+                        colors.surface,
+                      )
+                    : colors.surfaceContainerHighest;
+
+                // Icon color
+                final iconColor = selected
+                    ? colors.onPrimary
+                    : completed
+                    ? AppColors.success
+                    : colors.onSurfaceVariant;
+
+                // Icon type
+                final iconData = completed
+                    ? Icons.check_rounded
+                    : selected
+                    ? Icons.play_arrow_rounded
+                    : Icons.play_circle_outline_rounded;
+
                 return InkWell(
                   onTap: () => controller.playLesson(index),
-                  borderRadius: BorderRadius.circular(13),
-                  child: Container(
+                  borderRadius: BorderRadius.circular(14),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeInOut,
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: selected
-                          ? colors.primaryContainer
-                          : colors.surface,
-                      borderRadius: BorderRadius.circular(13),
+                      color: selected ? selectedBackground : colors.surface,
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: selected ? colors.primary : colors.outline,
+                        width: selected ? 1.7 : 1,
                       ),
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          completed
-                              ? Icons.check_circle_rounded
-                              : selected
-                              ? Icons.play_circle_fill_rounded
-                              : Icons.play_circle_outline_rounded,
-                          color: completed ? AppColors.success : colors.primary,
-                          size: 23,
+                        // LESSON ICON CONTAINER
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          height: 42,
+                          width: 42,
+                          decoration: BoxDecoration(
+                            color: iconBackground,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: selected
+                                  ? colors.primary
+                                  : completed
+                                  ? AppColors.success.withValues(alpha: 0.3)
+                                  : colors.outline,
+                            ),
+                            boxShadow: selected
+                                ? [
+                                    BoxShadow(
+                                      color: colors.primary.withValues(
+                                        alpha: 0.20,
+                                      ),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ]
+                                : [],
+                          ),
+                          child: Icon(iconData, color: iconColor, size: 23),
                         ),
 
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 13),
 
+                        // LESSON DETAILS
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,7 +597,9 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: selected || completed
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
                                   color: colors.onSurface,
                                 ),
                               ),
@@ -562,11 +617,26 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
                           ),
                         ),
 
+                        const SizedBox(width: 8),
+
+                        // SELECTED / COMPLETED STATUS
                         if (selected)
                           Icon(
-                            Icons.equalizer_rounded,
+                            Icons.radio_button_checked_rounded,
                             color: colors.primary,
-                            size: 20,
+                            size: 21,
+                          )
+                        else if (completed)
+                          Icon(
+                            Icons.verified_rounded,
+                            color: AppColors.success,
+                            size: 21,
+                          )
+                        else
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: colors.onSurfaceVariant,
+                            size: 14,
                           ),
                       ],
                     ),
@@ -606,11 +676,12 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
           children: [
             Row(
               children: [
+                // QUIZ ICON CONTAINER
                 Container(
                   height: 44,
                   width: 44,
                   decoration: BoxDecoration(
-                    color: colors.primaryContainer,
+                    color: colors.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -622,6 +693,7 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
 
                 const SizedBox(width: 12),
 
+                // QUIZ TITLE & DESCRIPTION
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -654,6 +726,7 @@ class LessonPlayerScreen extends GetView<LessonPlayerController> {
 
             const SizedBox(height: 16),
 
+            // START QUIZ BUTTON
             SizedBox(
               width: double.infinity,
               height: 50,

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/favorites_controller.dart';
 import '../models/favorite_model.dart';
 
@@ -11,21 +9,30 @@ class FavoritesScreen extends GetView<FavoritesController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: RefreshIndicator(
+          color: colors.primary,
+          backgroundColor: colors.surface,
           onRefresh: controller.fetchFavorites,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: _buildHeader()),
-              SliverToBoxAdapter(child: _buildDescription()),
+              SliverToBoxAdapter(child: _buildHeader(context)),
+
+              SliverToBoxAdapter(child: _buildDescription(context)),
+
               Obx(() {
                 if (controller.isLoading.value) {
-                  return const SliverFillRemaining(
+                  return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                      child: CircularProgressIndicator(color: colors.primary),
+                    ),
                   );
                 }
 
@@ -33,7 +40,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
                     controller.favoritesList.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildErrorState(),
+                    child: _buildErrorState(context),
                   );
                 }
 
@@ -42,7 +49,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
                 if (favorites.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildEmptyState(),
+                    child: _buildEmptyState(context),
                   );
                 }
 
@@ -50,7 +57,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
-                      return _buildFavoriteCard(favorites[index]);
+                      return _buildFavoriteCard(context, favorites[index]);
                     }, childCount: favorites.length),
                   ),
                 );
@@ -62,27 +69,42 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  Widget _buildHeader() {
+  // --------------------------------------------------
+  // HEADER
+  // --------------------------------------------------
+
+  Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
       child: Row(
         children: [
           Expanded(
-            child: Text('Favorites', style: AppTextStyles.heading(size: 26)),
+            child: Text(
+              'Favorites',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
+            ),
           ),
+
           Obx(() {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: colors.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 '${controller.favoritesList.length} Saved',
-                style: AppTextStyles.body(
-                  size: 12,
-                  weight: FontWeight.w700,
-                  color: AppColors.primary,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: colors.primary,
                 ),
               ),
             );
@@ -92,17 +114,34 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  Widget _buildDescription() {
+  // --------------------------------------------------
+  // DESCRIPTION
+  // --------------------------------------------------
+
+  Widget _buildDescription(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Text(
         'Your saved courses are all in one place.',
-        style: AppTextStyles.body(size: 14),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontSize: 14,
+          color: colors.onSurfaceVariant,
+        ),
       ),
     );
   }
 
-  Widget _buildFavoriteCard(FavoriteModel favorite) {
+  // --------------------------------------------------
+  // FAVORITE COURSE CARD
+  // --------------------------------------------------
+
+  Widget _buildFavoriteCard(BuildContext context, FavoriteModel favorite) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     final course = favorite.course ?? {};
 
     final title = course['title']?.toString() ?? 'Untitled Course';
@@ -122,27 +161,31 @@ class FavoritesScreen extends GetView<FavoritesController> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // COURSE ICON
           Container(
             width: 62,
             height: 62,
             decoration: BoxDecoration(
-              color: AppColors.lightBlue,
+              color: colors.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.menu_book_rounded,
-              color: AppColors.primary,
+              color: colors.primary,
               size: 29,
             ),
           ),
+
           const SizedBox(width: 13),
+
+          // COURSE DETAILS
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,77 +194,143 @@ class FavoritesScreen extends GetView<FavoritesController> {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.heading(size: 14),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onSurface,
+                  ),
                 ),
+
                 const SizedBox(height: 5),
+
                 Text(
                   instructor,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.body(size: 12),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
+
                 const SizedBox(height: 9),
+
                 Wrap(
                   spacing: 12,
                   runSpacing: 5,
                   children: [
                     _buildInfo(
+                      context,
                       Icons.category_outlined,
                       category,
-                      AppColors.primary,
+                      colors.primary,
                     ),
+
                     if (level.isNotEmpty)
                       _buildInfo(
+                        context,
                         Icons.signal_cellular_alt_rounded,
                         level,
-                        AppColors.textSecondary,
+                        colors.onSurfaceVariant,
                       ),
+
                     _buildInfo(
+                      context,
                       Icons.access_time_rounded,
                       '$durationMinutes min',
-                      AppColors.textSecondary,
+                      colors.onSurfaceVariant,
                     ),
                   ],
                 ),
               ],
             ),
           ),
+
           const SizedBox(width: 5),
+
+          // REMOVE FAVORITE BUTTON
           IconButton(
-            onPressed: () => _confirmRemove(favorite, title),
+            onPressed: () {
+              _confirmRemove(context, favorite, title);
+            },
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints(minWidth: 35, minHeight: 35),
-            icon: const Icon(
-              Icons.favorite_rounded,
-              color: AppColors.error,
-              size: 23,
-            ),
+            icon: Icon(Icons.favorite_rounded, color: colors.error, size: 23),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildInfo(IconData icon, String label, Color color) {
+  // --------------------------------------------------
+  // COURSE INFORMATION
+  // --------------------------------------------------
+
+  Widget _buildInfo(
+    BuildContext context,
+    IconData icon,
+    String label,
+    Color color,
+  ) {
+    final theme = Theme.of(context);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 14, color: color),
+
         const SizedBox(width: 4),
-        Text(label, style: AppTextStyles.body(size: 11)),
+
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            color: color,
+          ),
+        ),
       ],
     );
   }
 
-  void _confirmRemove(FavoriteModel favorite, String title) {
+  // --------------------------------------------------
+  // REMOVE FAVORITE CONFIRMATION
+  // --------------------------------------------------
+
+  void _confirmRemove(
+    BuildContext context,
+    FavoriteModel favorite,
+    String title,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     Get.dialog(
       AlertDialog(
-        title: const Text('Remove Favorite?'),
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Remove Favorite?',
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colors.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         content: Text(
           'Are you sure you want to remove "$title" from favorites?',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+          ),
+
           TextButton(
             onPressed: () async {
               Get.back();
@@ -235,6 +344,8 @@ class FavoritesScreen extends GetView<FavoritesController> {
                   'Removed',
                   'Course removed from favorites.',
                   snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: colors.surface,
+                  colorText: colors.onSurface,
                 );
               } else {
                 Get.snackbar(
@@ -243,17 +354,32 @@ class FavoritesScreen extends GetView<FavoritesController> {
                       ? controller.errorMessage.value
                       : 'Unable to remove favorite course.',
                   snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: colors.surface,
+                  colorText: colors.error,
                 );
               }
             },
-            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'Remove',
+              style: TextStyle(
+                color: colors.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  // --------------------------------------------------
+  // EMPTY STATE
+  // --------------------------------------------------
+
+  Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 35),
@@ -263,27 +389,38 @@ class FavoritesScreen extends GetView<FavoritesController> {
             Container(
               width: 105,
               height: 105,
-              decoration: const BoxDecoration(
-                color: AppColors.lightBlue,
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.favorite_border_rounded,
                 size: 48,
-                color: AppColors.primary,
+                color: colors.primary,
               ),
             ),
+
             const SizedBox(height: 22),
+
             Text(
               'No Favorites Yet',
               textAlign: TextAlign.center,
-              style: AppTextStyles.heading(size: 20),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
             ),
+
             const SizedBox(height: 9),
+
             Text(
               'Save courses you are interested in and find them here whenever you need them.',
               textAlign: TextAlign.center,
-              style: AppTextStyles.body(size: 14),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -291,25 +428,35 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  Widget _buildErrorState() {
+  // --------------------------------------------------
+  // ERROR STATE
+  // --------------------------------------------------
+
+  Widget _buildErrorState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(30),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: AppColors.error,
-            ),
+            Icon(Icons.error_outline_rounded, size: 48, color: colors.error),
+
             const SizedBox(height: 12),
+
             Text(
               controller.errorMessage.value,
               textAlign: TextAlign.center,
-              style: AppTextStyles.body(size: 14),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                color: colors.onSurface,
+              ),
             ),
+
             const SizedBox(height: 15),
+
             ElevatedButton(
               onPressed: controller.fetchFavorites,
               child: const Text('Retry'),

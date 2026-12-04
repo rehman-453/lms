@@ -2,60 +2,76 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/course_completion_controller.dart';
 
 class CourseCompletionScreen extends GetView<CourseCompletionController> {
   const CourseCompletionScreen({super.key});
 
+  static const Color _successColor = Color(0xFF20B486);
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'Course Completion',
-          style: AppTextStyles.heading(size: 20),
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: colors.onSurface,
+          ),
         ),
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colors.onSurface,
         elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
           IconButton(
             onPressed: controller.loadCompletedCourses,
             tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            icon: Icon(Icons.refresh_rounded, color: colors.primary),
           ),
         ],
       ),
       body: Obx(() {
         if (controller.isLoading.value && controller.completedCourses.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
+          return Center(
+            child: CircularProgressIndicator(color: colors.primary),
           );
         }
 
         if (controller.completedCourses.isEmpty) {
-          return _emptyState();
+          return _emptyState(context);
         }
 
         return RefreshIndicator(
           onRefresh: controller.loadCompletedCourses,
-          color: AppColors.primary,
+          color: colors.primary,
+          backgroundColor: colors.surface,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
-              _completionHeader(),
-
+              _completionHeader(context),
               const SizedBox(height: 25),
 
+              // Completed Courses Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Completed Courses',
-                    style: AppTextStyles.heading(size: 18),
+                  Expanded(
+                    child: Text(
+                      'Completed Courses',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -63,14 +79,15 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.lightBlue,
+                      color: _primaryTint(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       '${controller.completedCourses.length} Courses',
-                      style: AppTextStyles.body(
-                        size: 12,
-                        color: AppColors.primary,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.primary,
                       ),
                     ),
                   ),
@@ -79,10 +96,11 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
 
               const SizedBox(height: 15),
 
+              // Course List
               ...controller.completedCourses.map((course) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 18),
-                  child: _courseCard(course),
+                  child: _courseCard(context, course),
                 );
               }),
 
@@ -94,14 +112,40 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
     );
   }
 
-  // Header
-  Widget _completionHeader() {
+  // Theme-aware primary tint
+
+  Color _primaryTint(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Color.alphaBlend(
+      colors.primary.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.22 : 0.10,
+      ),
+      colors.surface,
+    );
+  }
+
+  // Completion Header
+
+  Widget _completionHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(25),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
+        gradient: LinearGradient(
+          colors: [
+            colors.primary,
+            Color.lerp(
+                  colors.primary,
+                  colors.secondary,
+                  theme.brightness == Brightness.dark ? 0.30 : 0.22,
+                ) ??
+                colors.primary,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -113,12 +157,15 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
             height: 85,
             width: 85,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: colors.onPrimary.withValues(alpha: 0.16),
               shape: BoxShape.circle,
+              border: Border.all(
+                color: colors.onPrimary.withValues(alpha: 0.18),
+              ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.emoji_events_rounded,
-              color: Colors.white,
+              color: colors.onPrimary,
               size: 48,
             ),
           ),
@@ -128,7 +175,11 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
           Text(
             'Congratulations!',
             textAlign: TextAlign.center,
-            style: AppTextStyles.heading(size: 25, color: Colors.white),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: colors.onPrimary,
+            ),
           ),
 
           const SizedBox(height: 8),
@@ -137,9 +188,10 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
             'You have successfully completed these courses. '
             'Your achievements are ready!',
             textAlign: TextAlign.center,
-            style: AppTextStyles.body(
-              size: 13,
-              color: Colors.white.withValues(alpha: 0.85),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 13,
+              height: 1.5,
+              color: colors.onPrimary.withValues(alpha: 0.85),
             ),
           ),
         ],
@@ -148,7 +200,11 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
   }
 
   // Individual Course Card
-  Widget _courseCard(Map<String, dynamic> course) {
+
+  Widget _courseCard(BuildContext context, Map<String, dynamic> course) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     final courseId = _toInt(course['course_id'] ?? course['id']);
 
     final courseTitle =
@@ -176,29 +232,33 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
 
     final hasCertificate = course['certificate'] is Map;
 
+    final iconBackground = _primaryTint(context);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Course Information
+
           Row(
             children: [
               Container(
                 height: 52,
                 width: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.lightBlue,
+                  color: iconBackground,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.school_rounded,
-                  color: AppColors.primary,
+                  color: colors.primary,
                   size: 28,
                 ),
               ),
@@ -213,7 +273,11 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
                       courseTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.heading(size: 15),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
                     ),
 
                     const SizedBox(height: 5),
@@ -222,7 +286,10 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
                       'Instructor: $instructorName',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.body(size: 12),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -230,27 +297,30 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
 
               const SizedBox(width: 8),
 
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.success,
-                size: 23,
-              ),
+              Icon(Icons.check_circle_rounded, color: _successColor, size: 23),
             ],
           ),
 
           const SizedBox(height: 20),
 
-          // Progress
+          // Course Progress
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Course Progress', style: AppTextStyles.body(size: 12)),
+              Text(
+                'Course Progress',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 12,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
 
               Text(
                 '${(percentage * 100).round()}%',
-                style: AppTextStyles.heading(
-                  size: 13,
-                  color: AppColors.primary,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: colors.primary,
                 ),
               ),
             ],
@@ -263,8 +333,8 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
             child: LinearProgressIndicator(
               value: percentage,
               minHeight: 8,
-              backgroundColor: AppColors.lightBlue,
-              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+              backgroundColor: colors.surfaceContainerHighest,
+              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
             ),
           ),
 
@@ -275,6 +345,7 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
             children: [
               Expanded(
                 child: _progressInfo(
+                  context,
                   icon: Icons.menu_book_rounded,
                   title: 'Lessons',
                   value: '$completedLessons / $totalLessons',
@@ -285,6 +356,7 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
 
               Expanded(
                 child: _progressInfo(
+                  context,
                   icon: Icons.quiz_rounded,
                   title: 'Quizzes',
                   value: '$passedQuizzes / $totalQuizzes',
@@ -306,15 +378,19 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
                       controller.openCertificate();
                     }
                   : null,
-              icon: const Icon(Icons.workspace_premium_rounded, size: 19),
+              icon: Icon(
+                Icons.workspace_premium_rounded,
+                size: 19,
+                color: colors.onPrimary,
+              ),
               label: Text(
                 hasCertificate ? 'View Certificate' : 'Certificate Unavailable',
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: AppColors.border,
-                disabledForegroundColor: AppColors.textSecondary,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                disabledBackgroundColor: colors.surfaceContainerHighest,
+                disabledForegroundColor: colors.onSurfaceVariant,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -342,11 +418,22 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
                   },
                 );
               },
-              icon: const Icon(Icons.rate_review_outlined, size: 19),
-              label: const Text('Share Your Feedback'),
+              icon: Icon(
+                Icons.rate_review_outlined,
+                size: 19,
+                color: colors.primary,
+              ),
+              label: Text(
+                'Share Your Feedback',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
+              ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
+                foregroundColor: colors.primary,
+                side: BorderSide(color: colors.primary),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -359,20 +446,26 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
   }
 
   // Lesson / Quiz Information
-  Widget _progressInfo({
+
+  Widget _progressInfo(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String value,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.outline.withValues(alpha: 0.65)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary, size: 20),
+          Icon(icon, color: colors.primary, size: 20),
 
           const SizedBox(width: 8),
 
@@ -380,11 +473,24 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.body(size: 11)),
+                Text(
+                  title,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
 
                 const SizedBox(height: 3),
 
-                Text(value, style: AppTextStyles.heading(size: 12)),
+                Text(
+                  value,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onSurface,
+                  ),
+                ),
               ],
             ),
           ),
@@ -394,27 +500,34 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
   }
 
   // Empty State
-  Widget _emptyState() {
+
+  Widget _emptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return RefreshIndicator(
       onRefresh: controller.loadCompletedCourses,
-      color: AppColors.primary,
+      color: colors.primary,
+      backgroundColor: colors.surface,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(25),
         children: [
           const SizedBox(height: 100),
 
-          Container(
-            height: 100,
-            width: 100,
-            decoration: const BoxDecoration(
-              color: AppColors.lightBlue,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.school_outlined,
-              color: AppColors.primary,
-              size: 55,
+          Center(
+            child: Container(
+              height: 100,
+              width: 100,
+              decoration: BoxDecoration(
+                color: _primaryTint(context),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.school_outlined,
+                color: colors.primary,
+                size: 55,
+              ),
             ),
           ),
 
@@ -423,7 +536,11 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
           Text(
             'No Completed Courses Yet',
             textAlign: TextAlign.center,
-            style: AppTextStyles.heading(size: 20),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: colors.onSurface,
+            ),
           ),
 
           const SizedBox(height: 10),
@@ -432,7 +549,11 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
             'Complete all lessons and pass the published quizzes '
             'to see your completed courses and earn certificates.',
             textAlign: TextAlign.center,
-            style: AppTextStyles.body(size: 13),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 13,
+              height: 1.5,
+              color: colors.onSurfaceVariant,
+            ),
           ),
 
           const SizedBox(height: 25),
@@ -443,8 +564,16 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Refresh'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -452,6 +581,8 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
       ),
     );
   }
+
+  // Convert Dynamic Value to Map
 
   Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map) {
@@ -461,9 +592,13 @@ class CourseCompletionScreen extends GetView<CourseCompletionController> {
     return {};
   }
 
+  // Convert Dynamic Value to Integer
+
   int _toInt(dynamic value) {
     return int.tryParse(value?.toString() ?? '') ?? 0;
   }
+
+  // Convert Dynamic Value to Double
 
   double _toDouble(dynamic value) {
     return double.tryParse(value?.toString() ?? '') ?? 0.0;

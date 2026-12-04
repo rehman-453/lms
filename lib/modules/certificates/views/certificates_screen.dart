@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/certificates_controller.dart';
 
 class CertificatesScreen extends GetView<CertificatesController> {
@@ -10,15 +8,19 @@ class CertificatesScreen extends GetView<CertificatesController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: _buildHeader()),
-            SliverToBoxAdapter(child: _buildSummary()),
-            SliverToBoxAdapter(child: _buildFilters()),
-            SliverToBoxAdapter(child: _buildCertificateList()),
+            SliverToBoxAdapter(child: _buildHeader(context)),
+            SliverToBoxAdapter(child: _buildSummary(context)),
+            SliverToBoxAdapter(child: _buildFilters(context)),
+            SliverToBoxAdapter(child: _buildCertificateList(context)),
             const SliverToBoxAdapter(child: SizedBox(height: 25)),
           ],
         ),
@@ -26,8 +28,44 @@ class CertificatesScreen extends GetView<CertificatesController> {
     );
   }
 
+  // Common Text Style
+
+  TextStyle _heading(
+    BuildContext context, {
+    double size = 18,
+    Color? color,
+    FontWeight weight = FontWeight.w700,
+  }) {
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
+      fontSize: size,
+      color: color ?? theme.colorScheme.onSurface,
+      fontWeight: weight,
+    );
+  }
+
+  TextStyle _body(
+    BuildContext context, {
+    double size = 13,
+    Color? color,
+    FontWeight weight = FontWeight.normal,
+  }) {
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      fontSize: size,
+      color: color ?? theme.colorScheme.onSurfaceVariant,
+      fontWeight: weight,
+    );
+  }
+
   // Header
-  Widget _buildHeader() {
+
+  Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Row(
@@ -39,11 +77,15 @@ class CertificatesScreen extends GetView<CertificatesController> {
               height: 42,
               width: 42,
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colors.outline),
               ),
-              child: const Icon(Icons.arrow_back_rounded, size: 20),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                size: 20,
+                color: colors.onSurface,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -51,18 +93,21 @@ class CertificatesScreen extends GetView<CertificatesController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('My Certificates', style: AppTextStyles.heading(size: 22)),
+                Text(
+                  'My Certificates',
+                  style: _heading(context, size: 22, weight: FontWeight.w800),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'Your learning achievements',
-                  style: AppTextStyles.body(size: 12),
+                  style: _body(context, size: 12),
                 ),
               ],
             ),
           ),
-          const Icon(
+          Icon(
             Icons.workspace_premium_rounded,
-            color: AppColors.primary,
+            color: colors.primary,
             size: 28,
           ),
         ],
@@ -71,14 +116,26 @@ class CertificatesScreen extends GetView<CertificatesController> {
   }
 
   // Summary Card
-  Widget _buildSummary() {
+
+  Widget _buildSummary(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.primary, AppColors.primaryDark],
+          gradient: LinearGradient(
+            colors: [
+              colors.primary,
+              Color.lerp(
+                    colors.primary,
+                    colors.secondary,
+                    theme.brightness == Brightness.dark ? 0.25 : 0.35,
+                  ) ??
+                  colors.primary,
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -90,12 +147,12 @@ class CertificatesScreen extends GetView<CertificatesController> {
               height: 58,
               width: 58,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
+                color: colors.onPrimary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.workspace_premium_rounded,
-                color: Colors.white,
+                color: colors.onPrimary,
                 size: 34,
               ),
             ),
@@ -106,20 +163,27 @@ class CertificatesScreen extends GetView<CertificatesController> {
                 children: [
                   Text(
                     '${controller.totalCertificates}',
-                    style: AppTextStyles.heading(size: 30, color: Colors.white),
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      color: colors.onPrimary,
+                    ),
                   ),
-                  const Text(
+                  Text(
                     'Certificates Earned',
-                    style: TextStyle(
-                      color: Colors.white,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Keep learning and achieve more!',
-                    style: TextStyle(color: Colors.white70, fontSize: 11),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onPrimary.withValues(alpha: 0.75),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -131,78 +195,91 @@ class CertificatesScreen extends GetView<CertificatesController> {
   }
 
   // Filters
-  Widget _buildFilters() {
+
+  Widget _buildFilters(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Obx(() {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 15),
-        child: Row(
-          children: controller.filters.map((filter) {
-            final selected = controller.selectedFilter.value == filter;
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: controller.filters.map((filter) {
+              final selected = controller.selectedFilter.value == filter;
 
-            return Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: GestureDetector(
-                onTap: () => controller.changeFilter(filter),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected ? AppColors.primary : AppColors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: selected ? AppColors.primary : AppColors.border,
+              return Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: GestureDetector(
+                  onTap: () => controller.changeFilter(filter),
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 10,
                     ),
-                  ),
-                  child: Text(
-                    filter,
-                    style: AppTextStyles.body(
-                      size: 12,
-                      weight: FontWeight.w600,
-                      color: selected ? Colors.white : AppColors.textSecondary,
+                    decoration: BoxDecoration(
+                      color: selected ? colors.primary : colors.surface,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: selected ? colors.primary : colors.outline,
+                      ),
+                    ),
+                    child: Text(
+                      filter,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: selected
+                            ? colors.onPrimary
+                            : colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         ),
       );
     });
   }
 
   // Certificate List
-  Widget _buildCertificateList() {
+
+  Widget _buildCertificateList(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       if (controller.isLoading.value) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 65),
-          child: Center(child: CircularProgressIndicator()),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 65),
+          child: Center(
+            child: CircularProgressIndicator(color: colors.primary),
+          ),
         );
       }
 
-      if (controller.errorMessage.isNotEmpty &&
+      if (controller.errorMessage.value.isNotEmpty &&
           controller.certificates.isEmpty) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 65),
           child: Column(
             children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                size: 45,
-                color: Colors.redAccent,
-              ),
+              Icon(Icons.error_outline_rounded, size: 45, color: colors.error),
               const SizedBox(height: 12),
               Text(
                 controller.errorMessage.value,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.body(size: 12),
+                style: _body(context, size: 12),
               ),
               const SizedBox(height: 15),
-              ElevatedButton(
+              ElevatedButton.icon(
                 onPressed: controller.fetchCertificates,
-                child: const Text('Retry'),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Retry'),
               ),
             ],
           ),
@@ -212,14 +289,14 @@ class CertificatesScreen extends GetView<CertificatesController> {
       final items = controller.filteredCertificates;
 
       if (items.isEmpty) {
-        return _buildEmptyState();
+        return _buildEmptyState(context);
       }
 
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
           children: items.map((certificate) {
-            return _buildCertificateCard(certificate);
+            return _buildCertificateCard(context, certificate);
           }).toList(),
         ),
       );
@@ -227,27 +304,56 @@ class CertificatesScreen extends GetView<CertificatesController> {
   }
 
   // Certificate Card
-  Widget _buildCertificateCard(Map<String, dynamic> certificate) {
-    final color = Color(certificate['color'] as int);
+
+  Widget _buildCertificateCard(
+    BuildContext context,
+    Map<String, dynamic> certificate,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final color = Color(
+      certificate['color'] is int
+          ? certificate['color'] as int
+          : colors.primary.toARGB32(),
+    );
+
+    final studentName = certificate['studentName']?.toString() ?? 'Student';
+
+    final title = certificate['title']?.toString() ?? 'Untitled Course';
+
+    final subtitle = certificate['subtitle']?.toString() ?? '';
+
+    final issueDate = certificate['issueDate']?.toString() ?? 'N/A';
+
+    final grade = certificate['grade']?.toString() ?? 'N/A';
+
+    final previewBackground = Color.alphaBlend(
+      color.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.15 : 0.06,
+      ),
+      colors.surface,
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(
         children: [
           // Certificate Preview
+
           Container(
             margin: const EdgeInsets.all(12),
             padding: const EdgeInsets.all(16),
             width: double.infinity,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.06),
+              color: previewBackground,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: color.withValues(alpha: 0.25)),
+              border: Border.all(color: color.withValues(alpha: 0.35)),
             ),
             child: Column(
               children: [
@@ -256,7 +362,8 @@ class CertificatesScreen extends GetView<CertificatesController> {
                 Text(
                   'CERTIFICATE OF COMPLETION',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.body(
+                  style: _body(
+                    context,
                     size: 10,
                     weight: FontWeight.bold,
                     color: color,
@@ -266,37 +373,41 @@ class CertificatesScreen extends GetView<CertificatesController> {
                 Text(
                   'This certificate is proudly presented to',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.body(size: 10),
+                  style: _body(context, size: 10),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  certificate['studentName'] as String? ?? 'Student',
+                  studentName,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.heading(
+                  style: _heading(
+                    context,
                     size: 20,
-                    color: AppColors.textPrimary,
+                    color: colors.onSurface,
+                    weight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'For successfully completing',
-                  style: AppTextStyles.body(size: 10),
+                  style: _body(context, size: 10),
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  certificate['title'] as String,
+                  title,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.heading(size: 14, color: color),
+                  style: _heading(
+                    context,
+                    size: 14,
+                    color: color,
+                    weight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 15),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _certificateMeta(
-                      'ISSUED ON',
-                      certificate['issueDate'] as String,
-                    ),
-                    _certificateMeta('GRADE', certificate['grade'] as String),
+                    _certificateMeta(context, 'ISSUED ON', issueDate),
+                    _certificateMeta(context, 'GRADE', grade),
                   ],
                 ),
               ],
@@ -310,35 +421,37 @@ class CertificatesScreen extends GetView<CertificatesController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  certificate['title'] as String,
-                  style: AppTextStyles.heading(size: 15),
+                  title,
+                  style: _heading(context, size: 15, weight: FontWeight.w800),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  certificate['subtitle'] as String,
-                  style: AppTextStyles.body(size: 11),
-                ),
+                Text(subtitle, style: _body(context, size: 11)),
                 const SizedBox(height: 13),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_rounded,
-                      color: AppColors.textSecondary,
+                      color: colors.onSurfaceVariant,
                       size: 14,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      certificate['issueDate'] as String,
-                      style: AppTextStyles.body(size: 11),
+                    Expanded(
+                      child: Text(issueDate, style: _body(context, size: 11)),
                     ),
-                    const Spacer(),
                     Text(
-                      certificate['grade'] as String,
-                      style: AppTextStyles.heading(size: 13, color: color),
+                      grade,
+                      style: _heading(
+                        context,
+                        size: 13,
+                        color: color,
+                        weight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 15),
+
+                // Action Buttons
                 Row(
                   children: [
                     Expanded(
@@ -347,8 +460,8 @@ class CertificatesScreen extends GetView<CertificatesController> {
                           controller.showCertificateDetails(certificate);
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.primary),
+                          foregroundColor: colors.primary,
+                          side: BorderSide(color: colors.primary),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(11),
@@ -371,21 +484,24 @@ class CertificatesScreen extends GetView<CertificatesController> {
                                   controller.downloadCertificate(certificate);
                                 },
                           icon: downloading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   height: 17,
                                   width: 17,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: colors.onPrimary,
                                   ),
                                 )
                               : const Icon(Icons.download_rounded, size: 17),
                           label: Text(downloading ? 'Opening...' : 'Download'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: AppColors.primary
-                                .withValues(alpha: 0.6),
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                            disabledBackgroundColor: colors.primary.withValues(
+                              alpha: 0.55,
+                            ),
+                            disabledForegroundColor: colors.onPrimary
+                                .withValues(alpha: 0.75),
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
@@ -405,21 +521,31 @@ class CertificatesScreen extends GetView<CertificatesController> {
     );
   }
 
-  Widget _certificateMeta(String label, String value) {
+  // Certificate Metadata
+
+  Widget _certificateMeta(BuildContext context, String label, String value) {
+    final colors = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: AppTextStyles.body(size: 8, weight: FontWeight.bold),
+          style: _body(
+            context,
+            size: 8,
+            color: colors.onSurfaceVariant,
+            weight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: AppTextStyles.body(
+          style: _body(
+            context,
             size: 10,
+            color: colors.onSurface,
             weight: FontWeight.bold,
-            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -427,7 +553,18 @@ class CertificatesScreen extends GetView<CertificatesController> {
   }
 
   // Empty State
-  Widget _buildEmptyState() {
+
+  Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final iconBackground = Color.alphaBlend(
+      colors.primary.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.22 : 0.10,
+      ),
+      colors.surface,
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 65),
       child: Column(
@@ -435,23 +572,26 @@ class CertificatesScreen extends GetView<CertificatesController> {
           Container(
             height: 85,
             width: 85,
-            decoration: const BoxDecoration(
-              color: AppColors.lightBlue,
+            decoration: BoxDecoration(
+              color: iconBackground,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.workspace_premium_outlined,
               size: 42,
-              color: AppColors.primary,
+              color: colors.primary,
             ),
           ),
           const SizedBox(height: 18),
-          Text('No Certificates Yet', style: AppTextStyles.heading(size: 18)),
+          Text(
+            'No Certificates Yet',
+            style: _heading(context, size: 18, weight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
           Text(
             'Complete your courses to earn certificates and showcase your achievements.',
             textAlign: TextAlign.center,
-            style: AppTextStyles.body(size: 12),
+            style: _body(context, size: 12),
           ),
         ],
       ),

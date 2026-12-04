@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/my_learning_controller.dart';
 
 class MyLearningScreen extends GetView<MyLearningController> {
@@ -10,48 +8,72 @@ class MyLearningScreen extends GetView<MyLearningController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colors.onSurface,
         elevation: 0,
-        title: Text('My Learning', style: AppTextStyles.heading(size: 21)),
+        scrolledUnderElevation: 0,
+        title: Text(
+          'My Learning',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: 21,
+            fontWeight: FontWeight.w800,
+            color: colors.onSurface,
+          ),
+        ),
         centerTitle: false,
       ),
       body: Obx(() {
         final courses = controller.filteredCourses;
 
         return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
           children: [
-            _buildSummary(),
+            _buildSummary(context),
             const SizedBox(height: 24),
-            _buildFilters(),
+            _buildFilters(context),
             const SizedBox(height: 20),
 
+            // Enrolled Courses Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Enrolled Courses',
-                  style: AppTextStyles.heading(size: 18),
+                Expanded(
+                  child: Text(
+                    'Enrolled Courses',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: colors.onSurface,
+                    ),
+                  ),
                 ),
                 Text(
                   '${courses.length} courses',
-                  style: AppTextStyles.body(size: 12),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
 
             const SizedBox(height: 14),
 
+            // Course List / Empty State
             if (courses.isEmpty)
-              _buildEmptyState()
+              _buildEmptyState(context)
             else
               ...courses.map(
                 (course) => Padding(
                   padding: const EdgeInsets.only(bottom: 14),
-                  child: _buildCourseCard(course),
+                  child: _buildCourseCard(context, course),
                 ),
               ),
           ],
@@ -60,12 +82,27 @@ class MyLearningScreen extends GetView<MyLearningController> {
     );
   }
 
-  Widget _buildSummary() {
+  // Summary Card
+
+  Widget _buildSummary(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
+        gradient: LinearGradient(
+          colors: [
+            colors.primary,
+            Color.lerp(
+                  colors.primary,
+                  colors.secondary,
+                  theme.brightness == Brightness.dark ? 0.35 : 0.22,
+                ) ??
+                colors.primary,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
       ),
@@ -75,16 +112,28 @@ class MyLearningScreen extends GetView<MyLearningController> {
           children: [
             Text(
               'Your Learning Journey',
-              style: AppTextStyles.heading(size: 19, color: Colors.white),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 18),
             Row(
               children: [
-                _summaryItem('${controller.totalCourses}', 'Enrolled'),
-                const SizedBox(width: 20),
-                _summaryItem('${controller.inProgressCourses}', 'In Progress'),
-                const SizedBox(width: 20),
-                _summaryItem('${controller.completedCourses}', 'Completed'),
+                _summaryItem(context, '${controller.totalCourses}', 'Enrolled'),
+                const SizedBox(width: 12),
+                _summaryItem(
+                  context,
+                  '${controller.inProgressCourses}',
+                  'In Progress',
+                ),
+                const SizedBox(width: 12),
+                _summaryItem(
+                  context,
+                  '${controller.completedCourses}',
+                  'Completed',
+                ),
               ],
             ),
           ],
@@ -93,20 +142,28 @@ class MyLearningScreen extends GetView<MyLearningController> {
     );
   }
 
-  Widget _summaryItem(String value, String label) {
+  Widget _summaryItem(BuildContext context, String value, String label) {
+    final theme = Theme.of(context);
+
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             value,
-            style: AppTextStyles.heading(size: 25, color: Colors.white),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: AppTextStyles.body(
-              size: 11,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 11,
               color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
@@ -115,7 +172,12 @@ class MyLearningScreen extends GetView<MyLearningController> {
     );
   }
 
-  Widget _buildFilters() {
+  // Filters
+
+  Widget _buildFilters(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return SizedBox(
       height: 42,
       child: ListView.separated(
@@ -130,24 +192,28 @@ class MyLearningScreen extends GetView<MyLearningController> {
 
             return GestureDetector(
               onTap: () => controller.selectFilter(filter),
-              child: Container(
+              behavior: HitTestBehavior.opaque,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : AppColors.white,
+                  color: isSelected ? colors.primary : colors.surface,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                    color: isSelected ? AppColors.primary : AppColors.border,
+                    color: isSelected ? colors.primary : colors.outline,
                   ),
                 ),
                 child: Text(
                   filter,
-                  style: AppTextStyles.body(
-                    size: 12,
-                    weight: FontWeight.w600,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected
+                        ? colors.onPrimary
+                        : colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -158,7 +224,12 @@ class MyLearningScreen extends GetView<MyLearningController> {
     );
   }
 
-  Widget _buildCourseCard(Map<String, dynamic> course) {
+  // Course Card
+
+  Widget _buildCourseCard(BuildContext context, Map<String, dynamic> course) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     // Supports both snake_case and camelCase keys.
     final progress = _readDouble(course, 'progress').clamp(0.0, 1.0);
 
@@ -186,32 +257,45 @@ class MyLearningScreen extends GetView<MyLearningController> {
         course['instructor_name']?.toString() ??
         'Instructor';
 
+    final percentage = (progress * 100).round();
+
+    final iconBackground = Color.alphaBlend(
+      colors.primary.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.22 : 0.10,
+      ),
+      colors.surface,
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              // Course Icon
               Container(
                 height: 52,
                 width: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.lightBlue,
+                  color: iconBackground,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.menu_book_rounded,
-                  color: AppColors.primary,
+                  color: colors.primary,
                   size: 27,
                 ),
               ),
+
               const SizedBox(width: 13),
+
+              // Course Details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,18 +304,35 @@ class MyLearningScreen extends GetView<MyLearningController> {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.heading(size: 14),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSurface,
+                      ),
                     ),
                     const SizedBox(height: 5),
-                    Text(instructor, style: AppTextStyles.body(size: 12)),
+                    Text(
+                      instructor,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
+
+              const SizedBox(width: 8),
+
+              // Progress Percentage
               Text(
-                '${(progress * 100).round()}%',
-                style: AppTextStyles.heading(
-                  size: 15,
-                  color: AppColors.primary,
+                '$percentage%',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: colors.primary,
                 ),
               ),
             ],
@@ -239,48 +340,68 @@ class MyLearningScreen extends GetView<MyLearningController> {
 
           const SizedBox(height: 18),
 
+          // Progress Bar
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 7,
-              backgroundColor: AppColors.lightBlue,
-              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+              backgroundColor: colors.surfaceContainerHighest,
+              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
             ),
           ),
 
           const SizedBox(height: 10),
 
+          // Lesson Information
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$completed of $total lessons completed',
-                style: AppTextStyles.body(size: 11),
+              Expanded(
+                child: Text(
+                  '$completed of $total lessons completed',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
               ),
-              Text('$remaining remaining', style: AppTextStyles.body(size: 11)),
+              const SizedBox(width: 8),
+              Text(
+                '$remaining remaining',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
 
           const SizedBox(height: 16),
 
+          // Continue Learning Button
           SizedBox(
             width: double.infinity,
             height: 44,
             child: ElevatedButton.icon(
               onPressed: () => controller.continueLearning(course),
-              icon: const Icon(Icons.play_arrow_rounded, size: 20),
+              icon: Icon(
+                Icons.play_arrow_rounded,
+                size: 20,
+                color: colors.onPrimary,
+              ),
               label: Text(
                 progress >= 1 ? 'Review Course' : 'Continue Learning',
-                style: AppTextStyles.body(
-                  size: 13,
-                  weight: FontWeight.w700,
-                  color: Colors.white,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: colors.onPrimary,
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                disabledBackgroundColor: colors.primary.withValues(alpha: 0.55),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -293,41 +414,78 @@ class MyLearningScreen extends GetView<MyLearningController> {
     );
   }
 
+  // Read Integer Values
+
   int _readInt(Map<String, dynamic> data, String key, {String? fallbackKey}) {
     final value = data[key] ?? (fallbackKey != null ? data[fallbackKey] : null);
 
     if (value is num) return value.toInt();
+
     return int.tryParse(value?.toString() ?? '') ?? 0;
   }
+
+  // Read Double Values
 
   double _readDouble(Map<String, dynamic> data, String key) {
     final value = data[key];
 
     if (value is num) return value.toDouble();
+
     return double.tryParse(value?.toString() ?? '') ?? 0.0;
   }
 
-  Widget _buildEmptyState() {
+  // Empty State
+
+  Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final iconBackground = Color.alphaBlend(
+      colors.primary.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.22 : 0.10,
+      ),
+      colors.surface,
+    );
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 45),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.menu_book_outlined,
-            size: 55,
-            color: AppColors.primary,
+          Container(
+            height: 75,
+            width: 75,
+            decoration: BoxDecoration(
+              color: iconBackground,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Icon(
+              Icons.menu_book_outlined,
+              size: 38,
+              color: colors.primary,
+            ),
           ),
           const SizedBox(height: 15),
-          Text('No Courses Found', style: AppTextStyles.heading(size: 17)),
+          Text(
+            'No Courses Found',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: colors.onSurface,
+            ),
+          ),
           const SizedBox(height: 7),
           Text(
             'Your courses will appear here once you enroll.',
             textAlign: TextAlign.center,
-            style: AppTextStyles.body(size: 13),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 13,
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ],
       ),

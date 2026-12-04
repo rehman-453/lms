@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'package:lms/app/theme/app_colors.dart';
 import 'package:lms/app/theme/app_text_styles.dart';
 
@@ -21,6 +22,7 @@ class CustomTextField extends StatelessWidget {
 
   final Color? borderColor;
   final Color? fillColor;
+  final Color? textColor;
 
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
@@ -56,6 +58,7 @@ class CustomTextField extends StatelessWidget {
     this.readOnly = false,
     this.borderColor,
     this.fillColor,
+    this.textColor,
     this.keyboardType,
     this.textInputAction = TextInputAction.next,
     this.validator,
@@ -67,11 +70,19 @@ class CustomTextField extends StatelessWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.fontSize = 14,
-    this.contentPadding, this.counterStyle,
+    this.contentPadding,
+    this.counterStyle,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final effectiveTextColor =
+        textColor ??
+        (enabled ? colors.onSurface : colors.onSurface.withValues(alpha: 0.55));
+
     return TextFormField(
       controller: textFieldController,
       focusNode: focusNode,
@@ -79,7 +90,7 @@ class CustomTextField extends StatelessWidget {
       enabled: enabled,
       readOnly: readOnly,
       autofillHints: autofillHints,
-      
+      textCapitalization: textCapitalization,
 
       keyboardType: isNumberInput
           ? TextInputType.number
@@ -93,18 +104,23 @@ class CustomTextField extends StatelessWidget {
 
       maxLines: isObscure ? 1 : maxLines,
       maxLength: maxLength,
-      
 
       inputFormatters: isNumberInput
           ? [FilteringTextInputFormatter.digitsOnly]
           : null,
 
+      // Typed text color
       style: AppTextStyles.body(
-  size: fontSize!,
-  color: AppColors.textPrimary,
-),
+        size: fontSize ?? 14,
+        color: effectiveTextColor,
+      ),
+
+      // Cursor and selection colors
+      cursorColor: colors.primary,
+      cursorWidth: 2,
 
       decoration: CustomInputDecoration(
+        context: context,
         hintText: hintText,
         labelText: labelText,
         prefixIcon: prefixIcon,
@@ -112,160 +128,167 @@ class CustomTextField extends StatelessWidget {
         borderColor: borderColor,
         fillColor: fillColor,
         showBorder: showBorder,
+        contentPadding: contentPadding,
+        counterStyle: counterStyle,
+        textColor: effectiveTextColor,
       ),
     );
   }
 }
 
-// Separate Input Decoration Widget in Same File
-
+// Custom Input Decoration
 
 class CustomInputDecoration extends InputDecoration {
   CustomInputDecoration({
+    BuildContext? context,
     super.hintText,
     super.labelText,
     super.prefixIcon,
     super.suffixIcon,
     Color? borderColor,
     Color? fillColor,
+    Color? textColor,
     bool showBorder = true,
     EdgeInsetsGeometry? contentPadding,
+    TextStyle? counterStyle,
   }) : super(
-          hintStyle: AppTextStyles.body(
-            size: 14,
-            color: AppColors.textSecondary,
-          ),
-          filled: true,
-          fillColor: fillColor ?? AppColors.white,
+         hintStyle: _hintStyle(context),
+         labelStyle: _labelStyle(context),
+         floatingLabelStyle: _floatingLabelStyle(context),
+         errorStyle: _errorStyle(context),
+         counterStyle: counterStyle ?? _counterStyle(context),
+         filled: true,
+         fillColor:
+             fillColor ??
+             (context != null
+                 ? Theme.of(context).colorScheme.surface
+                 : AppColors.white),
 
-          contentPadding: contentPadding ??
-              const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 18,
-              ),
+         contentPadding:
+             contentPadding ??
+             const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
 
-          border: showBorder
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: borderColor ?? AppColors.border,
-                  ),
-                )
-              : InputBorder.none,
+         border: showBorder
+             ? _outlineBorder(context, borderColor: borderColor)
+             : InputBorder.none,
 
-          enabledBorder: showBorder
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: borderColor ?? AppColors.border,
-                  ),
-                )
-              : InputBorder.none,
+         enabledBorder: showBorder
+             ? _outlineBorder(context, borderColor: borderColor)
+             : InputBorder.none,
 
-          focusedBorder: showBorder
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 1.5,
-                  ),
-                )
-              : InputBorder.none,
+         focusedBorder: showBorder
+             ? _outlineBorder(
+                 context,
+                 borderColor: context != null
+                     ? Theme.of(context).colorScheme.primary
+                     : AppColors.primary,
+                 width: 1.5,
+               )
+             : InputBorder.none,
 
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: AppColors.error,
-            ),
-          ),
+         disabledBorder: showBorder
+             ? _outlineBorder(context, borderColor: borderColor)
+             : InputBorder.none,
 
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: AppColors.error,
-              width: 1.5,
-            ),
-          ),
-        );
+         errorBorder: showBorder
+             ? _outlineBorder(
+                 context,
+                 borderColor: context != null
+                     ? Theme.of(context).colorScheme.error
+                     : AppColors.error,
+               )
+             : InputBorder.none,
+
+         focusedErrorBorder: showBorder
+             ? _outlineBorder(
+                 context,
+                 borderColor: context != null
+                     ? Theme.of(context).colorScheme.error
+                     : AppColors.error,
+                 width: 1.5,
+               )
+             : InputBorder.none,
+       );
+
+  static TextStyle _hintStyle(BuildContext? context) {
+    if (context == null) {
+      return AppTextStyles.body(size: 14, color: AppColors.textSecondary);
+    }
+
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      fontSize: 14,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+  }
+
+  static TextStyle _labelStyle(BuildContext? context) {
+    if (context == null) {
+      return AppTextStyles.body(size: 14, color: AppColors.textSecondary);
+    }
+
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      fontSize: 14,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+  }
+
+  static TextStyle _floatingLabelStyle(BuildContext? context) {
+    if (context == null) {
+      return AppTextStyles.body(size: 13, color: AppColors.primary);
+    }
+
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      fontSize: 13,
+      color: theme.colorScheme.primary,
+    );
+  }
+
+  static TextStyle _errorStyle(BuildContext? context) {
+    if (context == null) {
+      return AppTextStyles.body(size: 11, color: AppColors.error);
+    }
+
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
+      fontSize: 11,
+      color: theme.colorScheme.error,
+    );
+  }
+
+  static TextStyle _counterStyle(BuildContext? context) {
+    if (context == null) {
+      return AppTextStyles.body(size: 11, color: AppColors.textSecondary);
+    }
+
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
+      fontSize: 11,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+  }
+
+  static OutlineInputBorder _outlineBorder(
+    BuildContext? context, {
+    Color? borderColor,
+    double width = 1,
+  }) {
+    final effectiveBorderColor =
+        borderColor ??
+        (context != null
+            ? Theme.of(context).colorScheme.outline
+            : AppColors.border);
+
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: effectiveBorderColor, width: width),
+    );
+  }
 }
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter/widgets.dart';
-// import 'package:lms/app/theme/app_colors.dart';
-// import 'package:lms/app/theme/app_text_styles.dart';
-
-// class CustomTextField extends StatelessWidget {
-//     final String? hintText;
-//   final Widget? suffixIcon;
-//   final VoidCallback? onSuffixTap;
-//   final bool? isObscure;
-//   final TextEditingController? textFieldController;
-//   final bool showBorder;
-//   final bool isNumberInput;
-//   final Color? borderColor;
-//   final Widget? prefixIcon;
-//   const CustomTextField({super.key, this.hintText, this.suffixIcon, this.onSuffixTap, this.isObscure, this.textFieldController, required this.showBorder, required this.isNumberInput, this.borderColor, this.prefixIcon});
-
-//    @override
-//   Widget build(BuildContext context) {
-//     return TextFormField(
-//                                 controller: textFieldController,
-//                                 obscureText:isObscure ?? false,
-//                                 textInputAction: TextInputAction.done,
-//                                 autofillHints: const [AutofillHints.password],
-//                                 validator: cont,
-//                                 onFieldSubmitted: (_) => controller.login(),
-//                                 decoration: _inputDecoration(
-//                                   hint: hintText,
-//                                   prefixIcon: Icons.lock_outline_rounded,
-//                                   suffixIcon: IconButton(
-//                                     onPressed:
-//                                         controller.togglePasswordVisibility,
-//                                     icon: Icon(
-//                                       controller.isPasswordVisible.value
-//                                           ? Icons.visibility_off_outlined
-//                                           : Icons.visibility_outlined,
-//                                       color: AppColors.textSecondary,
-//                                       size: 20,
-//                                     ),
-//                                   ),
-//                                 ),
-//                               );
-//   }
-
-//   InputDecoration _inputDecoration({
-//     required String hint,
-//     required IconData prefixIcon,
-//     Widget? suffixIcon,
-//   }) {
-//     return InputDecoration(
-//       hintText: hint,
-//       hintStyle: AppTextStyles.body(size: 14, color: AppColors.textSecondary),
-//       prefixIcon: Icon(prefixIcon, size: 20, color: AppColors.textSecondary),
-//       suffixIcon: suffixIcon,
-//       filled: true,
-//       fillColor: AppColors.white,
-//       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-//       border: OutlineInputBorder(
-//         borderRadius: BorderRadius.circular(16),
-//         borderSide: const BorderSide(color: AppColors.border),
-//       ),
-//       enabledBorder: OutlineInputBorder(
-//         borderRadius: BorderRadius.circular(16),
-//         borderSide: const BorderSide(color: AppColors.border),
-//       ),
-//       focusedBorder: OutlineInputBorder(
-//         borderRadius: BorderRadius.circular(16),
-//         borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-//       ),
-//       errorBorder: OutlineInputBorder(
-//         borderRadius: BorderRadius.circular(16),
-//         borderSide: const BorderSide(color: AppColors.error),
-//       ),
-//       focusedErrorBorder: OutlineInputBorder(
-//         borderRadius: BorderRadius.circular(16),
-//         borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-//       ),
-//     );
-//   }
-// }

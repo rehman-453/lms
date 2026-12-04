@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/quiz_controller.dart';
 
 class QuizScreen extends GetView<QuizController> {
@@ -10,29 +8,49 @@ class QuizScreen extends GetView<QuizController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
+
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: Obx(
           () => Text(
             controller.quizTitle.value.isEmpty
                 ? 'Course Quiz'
                 : controller.quizTitle.value,
-            style: AppTextStyles.heading(size: 18),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: colors.onSurface,
+            ),
           ),
         ),
         centerTitle: true,
       ),
+
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value || controller.isStarting.value) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(
+              child: CircularProgressIndicator(color: colors.primary),
+            );
           }
 
           if (controller.questions.isEmpty || controller.attemptId.value == 0) {
-            return const Center(child: Text('Quiz could not be loaded.'));
+            return Center(
+              child: Text(
+                'Quiz could not be loaded.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurface,
+                ),
+              ),
+            );
           }
 
           final question = controller.currentQuestion;
@@ -42,34 +60,47 @@ class QuizScreen extends GetView<QuizController> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildQuizHeader(),
+                      _buildQuizHeader(context),
+
                       const SizedBox(height: 24),
-                      _buildTimer(),
+
+                      _buildTimer(context),
+
                       const SizedBox(height: 24),
-                      _buildProgress(),
+
+                      _buildProgress(context),
+
                       const SizedBox(height: 28),
+
                       Text(
                         'Question ${controller.currentQuestionIndex.value + 1} '
                         'of ${controller.totalQuestions}',
-                        style: AppTextStyles.body(
-                          size: 13,
-                          weight: FontWeight.w600,
-                          color: AppColors.primary,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: colors.primary,
                         ),
                       ),
+
                       const SizedBox(height: 12),
+
                       Text(
                         question['question']?.toString() ?? '',
-                        style: AppTextStyles.heading(
-                          size: 22,
-                          weight: FontWeight.bold,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: colors.onSurface,
+                          height: 1.35,
                         ),
                       ),
+
                       const SizedBox(height: 24),
+
                       ...List.generate(options.length, (index) {
                         final option = Map<String, dynamic>.from(
                           options[index],
@@ -78,18 +109,22 @@ class QuizScreen extends GetView<QuizController> {
                         final optionId = int.parse(option['id'].toString());
 
                         return _buildOption(
+                          context: context,
                           index: index,
                           optionId: optionId,
                           title: option['option_text'].toString(),
                         );
                       }),
+
                       const SizedBox(height: 20),
-                      _buildQuestionInfo(),
+
+                      _buildQuestionInfo(context),
                     ],
                   ),
                 ),
               ),
-              _buildBottomNavigation(),
+
+              _buildBottomNavigation(context),
             ],
           );
         }),
@@ -97,13 +132,22 @@ class QuizScreen extends GetView<QuizController> {
     );
   }
 
-  Widget _buildQuizHeader() {
+  // --------------------------------------------------
+  // QUIZ HEADER
+  // --------------------------------------------------
+
+  Widget _buildQuizHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
+        gradient: LinearGradient(
+          colors: [colors.primary, colors.primary.withValues(alpha: 0.75)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -111,42 +155,68 @@ class QuizScreen extends GetView<QuizController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.quiz_rounded, color: Colors.white, size: 32),
+
           const SizedBox(height: 12),
+
           Text(
             'Test Your Knowledge',
-            style: AppTextStyles.heading(size: 20, color: Colors.white),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
+
           const SizedBox(height: 6),
+
           Text(
             controller.quizDescription.value.isEmpty
                 ? 'Answer all questions to complete your quiz.'
                 : controller.quizDescription.value,
-            style: AppTextStyles.body(color: Colors.white70, size: 13),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: Colors.white70,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTimer() {
+  // --------------------------------------------------
+  // QUIZ TIMER
+  // --------------------------------------------------
+
+  Widget _buildTimer(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Row(
       children: [
-        const Icon(Icons.timer_outlined, color: AppColors.primary),
+        Icon(Icons.timer_outlined, color: colors.primary),
+
         const SizedBox(width: 8),
+
         Text(
           'Time remaining',
-          style: AppTextStyles.body(size: 13, weight: FontWeight.w600),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: colors.onSurface,
+          ),
         ),
+
         const Spacer(),
+
         Obx(
           () => Text(
             controller.formattedTime,
-            style: AppTextStyles.body(
-              size: 16,
-              weight: FontWeight.bold,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
               color: controller.remainingSeconds.value <= 60
-                  ? Colors.red
-                  : AppColors.primary,
+                  ? colors.error
+                  : colors.primary,
             ),
           ),
         ),
@@ -154,7 +224,14 @@ class QuizScreen extends GetView<QuizController> {
     );
   }
 
-  Widget _buildProgress() {
+  // --------------------------------------------------
+  // QUIZ PROGRESS
+  // --------------------------------------------------
+
+  Widget _buildProgress(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -163,122 +240,218 @@ class QuizScreen extends GetView<QuizController> {
           children: [
             Text(
               'Quiz Progress',
-              style: AppTextStyles.body(
-                color: AppColors.textPrimary,
-                weight: FontWeight.w600,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w600,
               ),
             ),
+
             Text(
               '${controller.answeredQuestions}/${controller.totalQuestions} answered',
-              style: AppTextStyles.body(size: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
+
         const SizedBox(height: 10),
+
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: LinearProgressIndicator(
             value: controller.progress,
             minHeight: 8,
-            backgroundColor: AppColors.border,
-            color: AppColors.primary,
+            backgroundColor: colors.surfaceContainerHighest,
+            color: colors.primary,
           ),
         ),
       ],
     );
   }
 
+  // --------------------------------------------------
+  // QUIZ OPTIONS
+  // --------------------------------------------------
+
   Widget _buildOption({
+    required BuildContext context,
     required int index,
     required int optionId,
     required String title,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Obx(() {
       final isSelected = controller.isOptionSelected(optionId);
 
-      return GestureDetector(
-        onTap: () => controller.selectAnswer(optionId),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.lightBlue : AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border,
-              width: isSelected ? 1.5 : 1,
-            ),
+      final selectedBackground = Color.alphaBlend(
+        colors.primary.withValues(alpha: isDark ? 0.28 : 0.12),
+        colors.surface,
+      );
+
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeInOut,
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+        decoration: BoxDecoration(
+          color: isSelected ? selectedBackground : colors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? colors.primary : colors.outline,
+            width: isSelected ? 2.2 : 1,
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : AppColors.background,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  String.fromCharCode(65 + index),
-                  style: AppTextStyles.body(
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
-                    weight: FontWeight.bold,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: 0.16),
+                    blurRadius: 12,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : [],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => controller.selectAnswer(optionId),
+            child: Row(
+              children: [
+                // OPTION LETTER
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? colors.primary
+                        : colors.surfaceContainerHighest,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSelected ? colors.primary : colors.outline,
+                    ),
+                  ),
+                  child: Text(
+                    String.fromCharCode(65 + index),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isSelected
+                          ? colors.onPrimary
+                          : colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTextStyles.body(
-                    size: 14,
-                    color: AppColors.textPrimary,
-                    weight: isSelected ? FontWeight.w700 : FontWeight.w500,
+
+                const SizedBox(width: 14),
+
+                // OPTION TEXT
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      color: colors.onSurface,
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-              if (isSelected)
-                const Icon(Icons.check_circle, color: AppColors.primary),
-            ],
+
+                const SizedBox(width: 8),
+
+                // SELECTED CHECK INDICATOR
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (child, animation) {
+                    return ScaleTransition(scale: animation, child: child);
+                  },
+                  child: isSelected
+                      ? Container(
+                          key: const ValueKey('selected'),
+                          width: 27,
+                          height: 27,
+                          decoration: BoxDecoration(
+                            color: colors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.check_rounded,
+                            color: colors.onPrimary,
+                            size: 18,
+                          ),
+                        )
+                      : Icon(
+                          Icons.circle_outlined,
+                          key: const ValueKey('unselected'),
+                          color: colors.outline,
+                          size: 23,
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       );
     });
   }
 
-  Widget _buildQuestionInfo() {
+  // --------------------------------------------------
+  // QUESTION INFO
+  // --------------------------------------------------
+
+  Widget _buildQuestionInfo(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Row(
       children: [
-        const Icon(
-          Icons.info_outline,
-          size: 17,
-          color: AppColors.textSecondary,
-        ),
+        Icon(Icons.info_outline, size: 17, color: colors.onSurfaceVariant),
+
         const SizedBox(width: 8),
+
         Expanded(
           child: Text(
             'Select one answer for each question.',
-            style: AppTextStyles.body(size: 12),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBottomNavigation() {
+  // --------------------------------------------------
+  // BOTTOM NAVIGATION
+  // --------------------------------------------------
+
+  Widget _buildBottomNavigation(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final isLastQuestion =
           controller.currentQuestionIndex.value ==
           controller.totalQuestions - 1;
 
+      final isSubmitting = controller.isSubmitting.value;
+
       return Container(
         padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(top: BorderSide(color: AppColors.border)),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.outline)),
         ),
         child: Row(
           children: [
@@ -289,7 +462,8 @@ class QuizScreen extends GetView<QuizController> {
                     : null,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
-                  side: const BorderSide(color: AppColors.border),
+                  foregroundColor: colors.primary,
+                  side: BorderSide(color: colors.outline),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -297,28 +471,33 @@ class QuizScreen extends GetView<QuizController> {
                 child: const Text('Previous'),
               ),
             ),
+
             const SizedBox(width: 12),
+
             Expanded(
               child: ElevatedButton(
-                onPressed: controller.isSubmitting.value
+                onPressed: isSubmitting
                     ? null
                     : isLastQuestion
                     ? controller.submitQuiz
                     : controller.nextQuestion,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                  disabledBackgroundColor: colors.primary.withValues(
+                    alpha: 0.35,
+                  ),
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: controller.isSubmitting.value
-                    ? const SizedBox(
+                child: isSubmitting
+                    ? SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: colors.onPrimary,
                           strokeWidth: 2,
                         ),
                       )
