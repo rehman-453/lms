@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/generated/l10n/app_localizations.dart';
 import 'package:get/get.dart';
 import 'package:lms/core/widgets/custom_text_field.dart';
 
@@ -14,6 +15,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late AppLocalizations l10n;
+
   late final HomeController controller;
   late final HomeTutorialController tutorialController;
 
@@ -50,6 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(child: _buildHomeContent(context)),
@@ -83,8 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 28),
 
                 _buildSectionHeader(
-                  title: 'Continue Learning',
-                  action: 'See All',
+                  title: l10n.continueLearning,
+                  // title: 'Continue Learning',
+                  action: l10n.seeAll,
+                  // action: 'See All',
                   onTap: controller.openAllCourses,
                 ),
                 const SizedBox(height: 14),
@@ -93,8 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 28),
 
                 _buildSectionHeader(
-                  title: 'Explore Categories',
-                  action: 'See All',
+                  title: l10n.exploreCategories,
+                  action: l10n.seeAll,
+                  // action: 'See All',
                   onTap: controller.openAllCourses,
                 ),
                 const SizedBox(height: 14),
@@ -103,8 +111,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 28),
 
                 _buildSectionHeader(
-                  title: 'Popular Courses',
-                  action: 'See All',
+                  title: l10n.popularCourses,
+                  // title: 'Popular Courses',
+                  action: l10n.seeAll,
                   onTap: controller.openAllCourses,
                 ),
                 const SizedBox(height: 14),
@@ -131,9 +140,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Good to see you,',
-                  style: TextStyle(
+                Text(
+                  l10n.goodToSeeYou,
+                  // 'Good to see you,',
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
@@ -340,9 +350,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'YOUR LEARNING JOURNEY',
-                  style: TextStyle(
+                child: Text(
+                  l10n.yourLearningJourney,
+                  // 'YOUR LEARNING JOURNEY',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
@@ -351,9 +362,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 17),
-              const Text(
-                'Keep Learning,\nKeep Growing!',
-                style: TextStyle(
+              Text(
+                l10n.keepLearningKeepGrowing,
+                // 'Keep Learning,\nKeep Growing!',
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 23,
                   height: 1.3,
@@ -362,7 +374,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 9),
               Text(
-                'Explore new skills and achieve your goals.',
+                l10n.exploreNewSkillsAndAchieveYourGoals,
+                // 'Explore new skills and achieve your goals.',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 12,
@@ -383,11 +396,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Explore Courses',
+                      l10n.exploreCourses,
+                      // 'Explore Courses',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -425,7 +439,8 @@ class _HomeScreenState extends State<HomeScreen> {
           controller.enrolledCourses.isEmpty) {
         return _emptyState(
           icon: Icons.cloud_off_outlined,
-          title: 'Unable to load dashboard',
+          title: l10n.unableToLoadDashboard,
+          // title: 'Unable to load dashboard',
           subtitle: controller.enrollmentsError.value,
         );
       }
@@ -439,7 +454,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: _statCard(
               icon: Icons.menu_book_rounded,
-              title: 'Enrolled',
+              title: l10n.enrolled,
+              // title: 'Enrolled',
               value: '$enrolledCount',
               color: AppColors.primary,
             ),
@@ -448,7 +464,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: _statCard(
               icon: Icons.check_circle_outline_rounded,
-              title: 'Completed',
+              title: l10n.completed,
+              // title: 'Completed',
               value: '$completedCount',
               color: AppColors.success,
             ),
@@ -457,7 +474,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: _statCard(
               icon: Icons.play_circle_outline_rounded,
-              title: 'In Progress',
+              title: l10n.inProgress,
+              // title: 'In Progress',
               value: '$inProgressCount',
               color: AppColors.primary,
             ),
@@ -564,8 +582,10 @@ class _HomeScreenState extends State<HomeScreen> {
           key: tutorialController.continueLearningKey,
           child: _emptyState(
             icon: Icons.school_outlined,
-            title: 'No courses in progress',
-            subtitle: 'Enroll in a course to start learning.',
+            title: l10n.noCoursesInProgress,
+            // title: 'No courses in progress',
+            subtitle: l10n.enrollInCourseToStartLearning,
+            // subtitle: 'Enroll in a course to start learning.',
           ),
         );
       }
@@ -588,7 +608,9 @@ class _HomeScreenState extends State<HomeScreen> {
               final course = {
                 'id': apiCourse.course.id,
                 'title': apiCourse.course.title,
-                'instructor': apiCourse.course.instructor?.name ?? 'Instructor',
+                'instructor':
+                    apiCourse.course.instructor?.name ?? l10n.instructor,
+                // 'instructor': apiCourse.course.instructor?.name ?? 'Instructor',
                 'progress': progress,
               };
 
@@ -759,13 +781,15 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const Icon(Icons.wifi_off_rounded, size: 40, color: Colors.grey),
               const SizedBox(height: 10),
-              const Text('Unable to load courses'),
+              Text(l10n.unableToLoadCourses),
+              // const Text('Unable to load courses'),
               const SizedBox(height: 10),
               Text(controller.coursesError.value, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: controller.fetchPopularCourses,
-                child: const Text('Retry'),
+                child: Text(l10n.retry),
+                // child: const Text('Retry'),
               ),
             ],
           ),
@@ -780,10 +804,13 @@ class _HomeScreenState extends State<HomeScreen> {
           key: tutorialController.popularCoursesKey,
           child: _emptyState(
             icon: Icons.search_off_rounded,
-            title: 'No courses found',
+            title: l10n.noCoursesFound,
+            // title: 'No courses found',
             subtitle: search.isNotEmpty || category != 'All'
-                ? 'Try changing your search or category.'
-                : 'Courses will appear here soon.',
+                ? l10n.tryChangingYourSearchOrCategory
+                : l10n.coursesWillAppearHereSoon,
+            // ? 'Try changing your search or category.'
+            // : 'Courses will appear here soon.',
           ),
         );
       }
@@ -834,7 +861,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    course['category']?.toString() ?? 'General',
+                    course['category']?.toString() ?? l10n.general,
+                    // course['category']?.toString() ?? 'General',
                     style: const TextStyle(
                       color: AppColors.primary,
                       fontSize: 10,
@@ -843,7 +871,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    course['title']?.toString() ?? 'Untitled Course',
+                    course['title']?.toString() ?? l10n.untitledCourse,
+                    // course['title']?.toString() ?? 'Untitled Course',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -885,7 +914,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        course['duration']?.toString() ?? '6 hours',
+                        course['duration']?.toString() ?? l10n.sixHours,
+                        // course['duration']?.toString() ?? '6 hours',
                         style: const TextStyle(
                           fontSize: 10,
                           color: AppColors.textSecondary,

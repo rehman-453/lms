@@ -295,6 +295,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LMS • Version 1.0.0'**
   String get versionLabel;
+
+  /// No description provided for @goodToSeeYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to see you,'**
+  String get goodToSeeYou;
+
+  /// No description provided for @yourLearningJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR LEARNING JOURNEY'**
+  String get yourLearningJourney;
+
+  /// No description provided for @keepLearningKeepGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Learning,\nKeep Growing!'**
+  String get keepLearningKeepGrowing;
+
+  /// No description provided for @exploreNewSkillsAndAchieveYourGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore new skills and achieve your goals.'**
+  String get exploreNewSkillsAndAchieveYourGoals;
+
+  /// No description provided for @exploreCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Courses'**
+  String get exploreCourses;
+
+  /// No description provided for @continueLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Learning'**
+  String get continueLearning;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See All'**
+  String get seeAll;
+
+  /// No description provided for @exploreCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Categories'**
+  String get exploreCategories;
+
+  /// No description provided for @popularCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Courses'**
+  String get popularCourses;
+
+  /// No description provided for @unableToLoadDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load dashboard'**
+  String get unableToLoadDashboard;
+
+  /// No description provided for @enrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled'**
+  String get enrolled;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get inProgress;
+
+  /// No description provided for @noCoursesInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses in progress'**
+  String get noCoursesInProgress;
+
+  /// No description provided for @enrollInCourseToStartLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll in a course to start learning.'**
+  String get enrollInCourseToStartLearning;
+
+  /// No description provided for @instructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor'**
+  String get instructor;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @unableToLoadCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load courses'**
+  String get unableToLoadCourses;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @noCoursesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses found'**
+  String get noCoursesFound;
+
+  /// No description provided for @tryChangingYourSearchOrCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing your search or category.'**
+  String get tryChangingYourSearchOrCategory;
+
+  /// No description provided for @coursesWillAppearHereSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses will appear here soon.'**
+  String get coursesWillAppearHereSoon;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @untitledCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled Course'**
+  String get untitledCourse;
+
+  /// No description provided for @sixHours.
+  ///
+  /// In en, this message translates to:
+  /// **'6 hours'**
+  String get sixHours;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress;
+
+  /// No description provided for @student.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get student;
+
+  /// No description provided for @personalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get personalInformation;
+
+  /// No description provided for @myLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'My Learning'**
+  String get myLearning;
+
+  /// No description provided for @myCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'My Certificates'**
+  String get myCertificates;
+
+  /// No description provided for @courseCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Course Completion'**
+  String get courseCompletion;
+
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES'**
+  String get preferences;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get myProfile;
+
+  /// No description provided for @discoverCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover courses and learn new skills.'**
+  String get discoverCourses;
+
+  /// No description provided for @searchCoursesOrInstructors.
+  ///
+  /// In en, this message translates to:
+  /// **'Search courses or instructors...'**
+  String get searchCoursesOrInstructors;
+
+  /// No description provided for @allCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Courses'**
+  String get allCourses;
+
+  /// No description provided for @noRating.
+  ///
+  /// In en, this message translates to:
+  /// **'No rating'**
+  String get noRating;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get viewDetails;
+
+  /// No description provided for @tryDifferentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try searching with a different keyword or category.'**
+  String get tryDifferentSearch;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Filters'**
+  String get clearFilters;
+
+  /// No description provided for @by.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get by;
+
+  /// No description provided for @lessons.
+  ///
+  /// In en, this message translates to:
+  /// **'lessons'**
+  String get lessons;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'mins'**
+  String get minutes;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @savedCoursesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved courses are all in one place.'**
+  String get savedCoursesDescription;
+
+  /// No description provided for @instructorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor unavailable'**
+  String get instructorUnavailable;
+
+  /// No description provided for @course.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get course;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minutesShort;
+
+  /// No description provided for @removeFavoriteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Favorite?'**
+  String get removeFavoriteQuestion;
+
+  /// No description provided for @removeFavoriteConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove \"{title}\" from favorites?'**
+  String removeFavoriteConfirmation(String title);
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get removed;
+
+  /// No description provided for @courseRemovedFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Course removed from favorites.'**
+  String get courseRemovedFromFavorites;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @unableToRemoveFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to remove favorite course.'**
+  String get unableToRemoveFavorite;
+
+  /// No description provided for @noFavoritesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Favorites Yet'**
+  String get noFavoritesYet;
+
+  /// No description provided for @saveCoursesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save courses you are interested in and find them here whenever you need them.'**
+  String get saveCoursesDescription;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @myProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'My Progress'**
+  String get myProgress;
+
+  /// No description provided for @trackLearningJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your learning journey and achievements.'**
+  String get trackLearningJourney;
+
+  /// No description provided for @overallLearningProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Learning Progress'**
+  String get overallLearningProgress;
+
+  /// No description provided for @lessonsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'lessons completed'**
+  String get lessonsCompleted;
+
+  /// No description provided for @enrolledCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled Courses'**
+  String get enrolledCourses;
+
+  /// No description provided for @completedCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed Courses'**
+  String get completedCourses;
+
+  /// No description provided for @lessonsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons Done'**
+  String get lessonsDone;
+
+  /// No description provided for @learningHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning Hours'**
+  String get learningHours;
+
+  /// No description provided for @quizAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Average'**
+  String get quizAverage;
+
+  /// No description provided for @totalCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Courses'**
+  String get totalCourses;
+
+  /// No description provided for @learningActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning Activity'**
+  String get learningActivity;
+
+  /// No description provided for @hoursSpentLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours spent learning'**
+  String get hoursSpentLearning;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get hours;
+
+  /// No description provided for @noLearningActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No learning activity found.'**
+  String get noLearningActivity;
+
+  /// No description provided for @courseProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Course Progress'**
+  String get courseProgress;
+
+  /// No description provided for @noEnrolledCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No enrolled courses found.'**
+  String get noEnrolledCourses;
+
+  /// No description provided for @recentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Activity'**
+  String get recentActivity;
+
+  /// No description provided for @noRecentActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent activities found.'**
+  String get noRecentActivities;
 }
 
 class _AppLocalizationsDelegate

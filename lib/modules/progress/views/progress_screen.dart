@@ -5,11 +5,14 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../controllers/progress_controller.dart';
 
+import 'package:lms/generated/l10n/app_localizations.dart';
+
 class ProgressScreen extends GetView<ProgressController> {
   const ProgressScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -20,7 +23,7 @@ class ProgressScreen extends GetView<ProgressController> {
 
           if (controller.errorMessage.isNotEmpty &&
               controller.courseProgress.isEmpty) {
-            return _buildErrorState();
+            return _buildErrorState(l10n);
           }
 
           return RefreshIndicator(
@@ -28,12 +31,12 @@ class ProgressScreen extends GetView<ProgressController> {
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                SliverToBoxAdapter(child: _buildHeader()),
-                SliverToBoxAdapter(child: _buildOverview()),
-                SliverToBoxAdapter(child: _buildStatistics()),
-                SliverToBoxAdapter(child: _buildActivityChart()),
-                SliverToBoxAdapter(child: _buildCourseProgress()),
-                SliverToBoxAdapter(child: _buildRecentActivity()),
+                SliverToBoxAdapter(child: _buildHeader(l10n)),
+                SliverToBoxAdapter(child: _buildOverview(l10n)),
+                SliverToBoxAdapter(child: _buildStatistics(l10n)),
+                SliverToBoxAdapter(child: _buildActivityChart(l10n)),
+                SliverToBoxAdapter(child: _buildCourseProgress(l10n)),
+                SliverToBoxAdapter(child: _buildRecentActivity(l10n)),
                 const SliverToBoxAdapter(child: SizedBox(height: 25)),
               ],
             ),
@@ -43,7 +46,7 @@ class ProgressScreen extends GetView<ProgressController> {
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(25),
@@ -64,7 +67,10 @@ class ProgressScreen extends GetView<ProgressController> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: controller.refreshProgress,
-              child: const Text('Try Again'),
+              child: Text(
+                l10n.tryAgain,
+                // 'Try Again'
+              ),
             ),
           ],
         ),
@@ -73,16 +79,21 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Header
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('My Progress', style: AppTextStyles.heading(size: 25)),
+          Text(
+            l10n.myProgress,
+            // 'My Progress',
+            style: AppTextStyles.heading(size: 25),
+          ),
           const SizedBox(height: 6),
           Text(
-            'Track your learning journey and achievements.',
+            l10n.trackLearningJourney,
+            // 'Track your learning journey and achievements.',
             style: AppTextStyles.body(size: 13),
           ),
         ],
@@ -91,7 +102,7 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Overall Overview
-  Widget _buildOverview() {
+  Widget _buildOverview(AppLocalizations l10n) {
     return Obx(() {
       final progress = controller.overallProgress.value;
 
@@ -111,10 +122,11 @@ class ProgressScreen extends GetView<ProgressController> {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Overall Learning Progress',
-                    style: TextStyle(
+                    l10n.overallLearningProgress,
+                    // 'Overall Learning Progress',
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -130,9 +142,10 @@ class ProgressScreen extends GetView<ProgressController> {
                     color: Colors.white.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
-                    'All Courses',
-                    style: TextStyle(color: Colors.white, fontSize: 10),
+                  child: Text(
+                    l10n.allCourses,
+                    // 'All Courses',
+                    style: const TextStyle(color: Colors.white, fontSize: 10),
                   ),
                 ),
               ],
@@ -200,12 +213,14 @@ class ProgressScreen extends GetView<ProgressController> {
               children: [
                 _overviewItem(
                   '${controller.totalCourses.value}',
-                  'Enrolled Courses',
+                  l10n.enrolledCourses,
+                  // 'Enrolled Courses',
                 ),
                 const Spacer(),
                 _overviewItem(
                   '${controller.completedCourses.value}',
-                  'Completed Courses',
+                  l10n.completedCourses,
+                  // 'Completed Courses',
                 ),
               ],
             ),
@@ -237,32 +252,36 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Statistics
-  Widget _buildStatistics() {
+  Widget _buildStatistics(AppLocalizations l10n) {
     return Obx(() {
       final stats = [
         {
-          'title': 'Lessons Done',
+          'title': l10n.lessonsDone,
+          // 'title': 'Lessons Done',
           'value': '${controller.completedLessons.value}',
           'icon': Icons.menu_book_rounded,
           'color': const Color(0xFF2F6BFF),
           'background': const Color(0xFFEAF0FF),
         },
         {
-          'title': 'Learning Hours',
+          'title': l10n.learningHours,
+          // 'title': 'Learning Hours',
           'value': controller.totalLearningHours.value.toStringAsFixed(1),
           'icon': Icons.access_time_rounded,
           'color': const Color(0xFF8B5CF6),
           'background': const Color(0xFFF0EAFE),
         },
         {
-          'title': 'Quiz Average',
+          'title': l10n.quizAverage,
+          // 'title': 'Quiz Average',
           'value': '${controller.averageQuizScore.value.toStringAsFixed(0)}%',
           'icon': Icons.emoji_events_rounded,
           'color': const Color(0xFF20B486),
           'background': const Color(0xFFE4F8F1),
         },
         {
-          'title': 'Total Courses',
+          'title': l10n.totalCourses,
+          // 'title': 'Total Courses',
           'value': '${controller.totalCourses.value}',
           'icon': Icons.school_rounded,
           'color': const Color(0xFFFFA629),
@@ -336,7 +355,7 @@ class ProgressScreen extends GetView<ProgressController> {
 
   // Learning Activity Chart
 
-  Widget _buildActivityChart() {
+  Widget _buildActivityChart(AppLocalizations l10n) {
     return Obx(() {
       final activities = controller.weeklyActivity;
 
@@ -351,9 +370,17 @@ class ProgressScreen extends GetView<ProgressController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Learning Activity', style: AppTextStyles.heading(size: 16)),
+            Text(
+              l10n.learningActivity,
+              // 'Learning Activity',
+              style: AppTextStyles.heading(size: 16),
+            ),
             const SizedBox(height: 5),
-            Text('Hours spent learning', style: AppTextStyles.body(size: 12)),
+            Text(
+              l10n.hoursSpentLearning,
+              // 'Hours spent learning',
+              style: AppTextStyles.body(size: 12),
+            ),
             const SizedBox(height: 18),
 
             Row(
@@ -394,7 +421,8 @@ class ProgressScreen extends GetView<ProgressController> {
                 height: 160,
                 child: Center(
                   child: Text(
-                    'No learning activity found.',
+                    l10n.noLearningActivity,
+                    // 'No learning activity found.',
                     style: AppTextStyles.body(size: 12),
                   ),
                 ),
@@ -513,7 +541,7 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Course Progress
-  Widget _buildCourseProgress() {
+  Widget _buildCourseProgress(AppLocalizations l10n) {
     return Obx(() {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 25, 20, 0),
@@ -524,7 +552,8 @@ class ProgressScreen extends GetView<ProgressController> {
               children: [
                 Expanded(
                   child: Text(
-                    'Course Progress',
+                    l10n.courseProgress,
+                    // 'Course Progress',
                     style: AppTextStyles.heading(size: 18),
                   ),
                 ),
@@ -537,7 +566,8 @@ class ProgressScreen extends GetView<ProgressController> {
             const SizedBox(height: 14),
             if (controller.courseProgress.isEmpty)
               Text(
-                'No enrolled courses found.',
+                l10n.noEnrolledCourses,
+                // 'No enrolled courses found.',
                 style: AppTextStyles.body(size: 12),
               ),
             ...controller.courseProgress.map((course) {
@@ -608,18 +638,23 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Recent Activity
-  Widget _buildRecentActivity() {
+  Widget _buildRecentActivity(AppLocalizations l10n) {
     return Obx(() {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Recent Activity', style: AppTextStyles.heading(size: 18)),
+            Text(
+              l10n.recentActivity,
+              // 'Recent Activity',
+              style: AppTextStyles.heading(size: 18),
+            ),
             const SizedBox(height: 14),
             if (controller.recentActivities.isEmpty)
               Text(
-                'No recent activities found.',
+                l10n.noRecentActivities,
+                // 'No recent activities found.',
                 style: AppTextStyles.body(size: 12),
               ),
             ...controller.recentActivities.map((activity) {

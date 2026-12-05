@@ -6,11 +6,14 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../home/controllers/home_controller.dart';
 
+import 'package:lms/generated/l10n/app_localizations.dart';
+
 class CoursesScreen extends GetView<HomeController> {
   const CoursesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -21,10 +24,14 @@ class CoursesScreen extends GetView<HomeController> {
           },
           child: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: _buildHeader()),
-              SliverToBoxAdapter(child: _buildSearchField()),
-              SliverToBoxAdapter(child: _buildCategories()),
-              SliverToBoxAdapter(child: _buildSectionHeader()),
+              SliverToBoxAdapter(child: _buildHeader(l10n)),
+SliverToBoxAdapter(child: _buildSearchField(l10n)),
+SliverToBoxAdapter(child: _buildCategories(l10n)),
+SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
+              // SliverToBoxAdapter(child: _buildHeader()),
+              // SliverToBoxAdapter(child: _buildSearchField()),
+              // SliverToBoxAdapter(child: _buildCategories()),
+              // SliverToBoxAdapter(child: _buildSectionHeader()),
               Obx(() {
                 // ALL COURSES API DATA
                 final courses = controller.filteredAllCourses;
@@ -42,7 +49,7 @@ class CoursesScreen extends GetView<HomeController> {
                     controller.allCourses.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildErrorState(),
+                    child: _buildErrorState(l10n),
                   );
                 }
 
@@ -50,7 +57,7 @@ class CoursesScreen extends GetView<HomeController> {
                 if (courses.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildEmptyState(),
+                    child: _buildEmptyState(l10n),
                   );
                 }
 
@@ -59,7 +66,7 @@ class CoursesScreen extends GetView<HomeController> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
-                      return _buildCourseCard(courses[index]);
+                      return _buildCourseCard(courses[index], l10n);
                     }, childCount: courses.length),
                   ),
                 );
@@ -72,16 +79,20 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // HEADER
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Explore Courses', style: AppTextStyles.heading(size: 26)),
+          Text(
+            l10n.exploreCourses,
+            // 'Explore Courses',
+           style: AppTextStyles.heading(size: 26)),
           const SizedBox(height: 6),
           Text(
-            'Discover courses and learn new skills.',
+            l10n.discoverCourses,
+            // 'Discover courses and learn new skills.',
             style: AppTextStyles.body(size: 14),
           ),
         ],
@@ -90,11 +101,12 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // SEARCH FIELD
-  Widget _buildSearchField() {
+  Widget _buildSearchField(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: CustomTextField(
-        hintText: 'Search courses or instructors...',
+        hintText: l10n.searchCoursesOrInstructors,
+        // hintText: 'Search courses or instructors...',
 
         onChanged: controller.updateSearch,
 
@@ -134,7 +146,7 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // CATEGORY FILTERS
-  Widget _buildCategories() {
+  Widget _buildCategories(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: SizedBox(
@@ -192,17 +204,21 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // SECTION HEADER
-  Widget _buildSectionHeader() {
+  Widget _buildSectionHeader(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 25, 20, 15),
       child: Row(
         children: [
           Expanded(
-            child: Text('All Courses', style: AppTextStyles.heading(size: 18)),
+            child: Text(
+              	l10n.allCourses,
+              // 'All Courses',
+               style: AppTextStyles.heading(size: 18)),
           ),
           Obx(() {
             return Text(
-              '${controller.filteredAllCourses.length} courses',
+              '${controller.filteredAllCourses.length} ${l10n.courses}',
+              // '${controller.filteredAllCourses.length} courses',
               style: AppTextStyles.body(size: 12),
             );
           }),
@@ -212,7 +228,11 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // COURSE CARD
-  Widget _buildCourseCard(Map<String, dynamic> course) {
+  Widget _buildCourseCard(
+  Map<String, dynamic> course,
+  AppLocalizations l10n,
+) {
+  // Widget _buildCourseCard(Map<String, dynamic> course) {
     final int courseId = course['id'] as int;
 
     return Container(
@@ -255,7 +275,8 @@ class CoursesScreen extends GetView<HomeController> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'By ${course['instructor']}',
+                      '${l10n.by} ${course['instructor']}',
+                      // 'By ${course['instructor']}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.body(size: 12),
@@ -321,17 +342,20 @@ class CoursesScreen extends GetView<HomeController> {
                 course['rating'] != null
                     ? double.parse(course['rating'].toString())
                           .toStringAsFixed(1)
-                    : 'No rating',
+                    : l10n.noRating,
+                    // : 'No rating',
                 AppColors.warning,
               ),
               _buildInfo(
                 Icons.play_circle_outline_rounded,
-                '${course['lessons_count'] ?? 0} lessons',
+                '${course['lessons_count'] ?? 0} ${l10n.lessons}',
+                // '${course['lessons_count'] ?? 0} lessons',
                 AppColors.textSecondary,
               ),
               _buildInfo(
                 Icons.access_time_rounded,
-                '${course['duration_minutes'] ?? 0} mins',
+                '${course['duration_minutes'] ?? 0} ${l10n.minutes}',
+                // '${course['duration_minutes'] ?? 0} mins',
                 AppColors.textSecondary,
               ),
             ],
@@ -385,7 +409,8 @@ class CoursesScreen extends GetView<HomeController> {
                     ),
                   ),
                   child: Text(
-                    'View Details',
+                    l10n.viewDetails,
+                    // 'View Details',
                     style: AppTextStyles.body(
                       size: 12,
                       weight: FontWeight.w700,
@@ -414,7 +439,7 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // EMPTY STATE
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 35),
@@ -435,10 +460,14 @@ class CoursesScreen extends GetView<HomeController> {
               ),
             ),
             const SizedBox(height: 20),
-            Text('No Courses Found', style: AppTextStyles.heading(size: 19)),
+            Text(
+              l10n.noCoursesFound,
+              // 'No Courses Found',
+               style: AppTextStyles.heading(size: 19)),
             const SizedBox(height: 8),
             Text(
-              'Try searching with a different keyword or category.',
+              l10n.tryDifferentSearch,
+              // 'Try searching with a different keyword or category.',
               textAlign: TextAlign.center,
               style: AppTextStyles.body(size: 13),
             ),
@@ -448,7 +477,10 @@ class CoursesScreen extends GetView<HomeController> {
                 controller.clearSearch();
                 controller.selectCategory('All');
               },
-              child: const Text('Clear Filters'),
+              child: Text(
+                l10n.clearFilters
+                // 'Clear Filters'
+                ),
             ),
           ],
         ),
@@ -457,7 +489,7 @@ class CoursesScreen extends GetView<HomeController> {
   }
 
   // ERROR STATE
-  Widget _buildErrorState() {
+  Widget _buildErrorState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 30),
@@ -471,7 +503,8 @@ class CoursesScreen extends GetView<HomeController> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Unable to Load Courses',
+              l10n.unableToLoadCourses,
+              // 'Unable to Load Courses',
               style: AppTextStyles.heading(size: 18),
             ),
             const SizedBox(height: 8),
@@ -484,7 +517,10 @@ class CoursesScreen extends GetView<HomeController> {
             ElevatedButton.icon(
               onPressed: controller.fetchAllCourses,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(
+                l10n.retry
+                // 'Retry'
+                ),
             ),
           ],
         ),

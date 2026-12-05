@@ -6,11 +6,14 @@ import '../../../app/theme/app_text_styles.dart';
 import '../controllers/favorites_controller.dart';
 import '../models/favorite_model.dart';
 
+import 'package:lms/generated/l10n/app_localizations.dart';
+
 class FavoritesScreen extends GetView<FavoritesController> {
   const FavoritesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -19,8 +22,8 @@ class FavoritesScreen extends GetView<FavoritesController> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: _buildHeader()),
-              SliverToBoxAdapter(child: _buildDescription()),
+              SliverToBoxAdapter(child: _buildHeader(l10n)),
+              SliverToBoxAdapter(child: _buildDescription(l10n)),
               Obx(() {
                 if (controller.isLoading.value) {
                   return const SliverFillRemaining(
@@ -33,7 +36,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
                     controller.favoritesList.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildErrorState(),
+                    child: _buildErrorState(l10n),
                   );
                 }
 
@@ -42,7 +45,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
                 if (favorites.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildEmptyState(),
+                    child: _buildEmptyState(l10n),
                   );
                 }
 
@@ -50,7 +53,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
-                      return _buildFavoriteCard(favorites[index]);
+                      return _buildFavoriteCard(favorites[index], l10n);
                     }, childCount: favorites.length),
                   ),
                 );
@@ -62,13 +65,17 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
       child: Row(
         children: [
           Expanded(
-            child: Text('Favorites', style: AppTextStyles.heading(size: 26)),
+            child: Text(
+              l10n.favorites,
+              // 'Favorites',
+              style: AppTextStyles.heading(size: 26),
+            ),
           ),
           Obx(() {
             return Container(
@@ -92,26 +99,30 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  Widget _buildDescription() {
+  Widget _buildDescription(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Text(
-        'Your saved courses are all in one place.',
+        l10n.savedCoursesDescription,
+        // 'Your saved courses are all in one place.',
         style: AppTextStyles.body(size: 14),
       ),
     );
   }
 
-  Widget _buildFavoriteCard(FavoriteModel favorite) {
+  Widget _buildFavoriteCard(FavoriteModel favorite, AppLocalizations l10n) {
     final course = favorite.course ?? {};
 
-    final title = course['title']?.toString() ?? 'Untitled Course';
+    final title = course['title']?.toString() ?? l10n.untitledCourse;
+    // final title = course['title']?.toString() ?? 'Untitled Course';
 
     final instructor =
         course['instructor']?['user']?['name']?.toString() ??
-        'Instructor unavailable';
+        l10n.instructorUnavailable;
+    // 'Instructor unavailable';
 
-    final category = course['category']?['name']?.toString() ?? 'Course';
+    final category = course['category']?['name']?.toString() ?? l10n.course;
+    // final category = course['category']?['name']?.toString() ?? 'Course';
 
     final level = course['level']?.toString() ?? '';
 
@@ -188,7 +199,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
           ),
           const SizedBox(width: 5),
           IconButton(
-            onPressed: () => _confirmRemove(favorite, title),
+            onPressed: () => _confirmRemove(favorite, title, l10n),
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints(minWidth: 35, minHeight: 35),
             icon: const Icon(
@@ -213,15 +224,26 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  void _confirmRemove(FavoriteModel favorite, String title) {
+  void _confirmRemove(
+    FavoriteModel favorite,
+    String title,
+    AppLocalizations l10n,
+  ) {
     Get.dialog(
       AlertDialog(
-        title: const Text('Remove Favorite?'),
+        title: Text(
+          l10n.removeFavoriteQuestion,
+          // 'Remove Favorite?'
+          ),
         content: Text(
-          'Are you sure you want to remove "$title" from favorites?',
+          l10n.removeFavoriteConfirmation(title)
+          // 'Are you sure you want to remove "$title" from favorites?',
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(), child: Text(
+            	l10n.cancel
+            // 'Cancel'
+          )),
           TextButton(
             onPressed: () async {
               Get.back();
@@ -232,8 +254,10 @@ class FavoritesScreen extends GetView<FavoritesController> {
 
               if (success) {
                 Get.snackbar(
-                  'Removed',
-                  'Course removed from favorites.',
+                  l10n.removed,
+                  l10n.courseRemovedFromFavorites,
+                  // 'Removed',
+                  // 'Course removed from favorites.',
                   snackPosition: SnackPosition.BOTTOM,
                 );
               } else {
@@ -241,19 +265,23 @@ class FavoritesScreen extends GetView<FavoritesController> {
                   'Error',
                   controller.errorMessage.value.isNotEmpty
                       ? controller.errorMessage.value
-                      : 'Unable to remove favorite course.',
+                      : l10n.unableToRemoveFavorite,
+                      // : 'Unable to remove favorite course.',
                   snackPosition: SnackPosition.BOTTOM,
                 );
               }
             },
-            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+            child: Text(
+              l10n.remove,
+              // 'Remove',
+               style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 35),
@@ -275,13 +303,15 @@ class FavoritesScreen extends GetView<FavoritesController> {
             ),
             const SizedBox(height: 22),
             Text(
-              'No Favorites Yet',
+              l10n.noFavoritesYet,
+              // 'No Favorites Yet',
               textAlign: TextAlign.center,
               style: AppTextStyles.heading(size: 20),
             ),
             const SizedBox(height: 9),
             Text(
-              'Save courses you are interested in and find them here whenever you need them.',
+              	l10n.saveCoursesDescription,
+              // 'Save courses you are interested in and find them here whenever you need them.',
               textAlign: TextAlign.center,
               style: AppTextStyles.body(size: 14),
             ),
@@ -291,7 +321,7 @@ class FavoritesScreen extends GetView<FavoritesController> {
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(30),
@@ -312,7 +342,10 @@ class FavoritesScreen extends GetView<FavoritesController> {
             const SizedBox(height: 15),
             ElevatedButton(
               onPressed: controller.fetchFavorites,
-              child: const Text('Retry'),
+              child:  Text(
+                l10n.retry
+                // 'Retry'
+                ),
             ),
           ],
         ),
