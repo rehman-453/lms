@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lms/app/routes/app_routes.dart';
@@ -112,26 +111,22 @@ class SettingsScreen extends GetView<SettingsController> {
               _divider(context),
 
               // Language Selection
-              Obx(
-                () {
-                  final languageController =
-                      Get.find<LanguageController>();
+              Obx(() {
+                final languageController = Get.find<LanguageController>();
 
-                  final selectedLanguage =
-                      languageController.currentLanguage.value;
+                final selectedLanguage =
+                    languageController.currentLanguage.value;
 
-                  return _navigationItem(
-                    icon: Icons.language_rounded,
-                    title: l10n.language,
-                    subtitle: selectedLanguage == 'ur'
-                        ? l10n.urdu
-                        : l10n.english,
-                    onTap: () {
-                      _showLanguageDialog(context, l10n);
-                    },
-                  );
-                },
-              ),
+                return _navigationItem(
+                  context,
+                  icon: Icons.language_rounded,
+                  title: l10n.language,
+                  subtitle: selectedLanguage == 'ur' ? l10n.urdu : l10n.english,
+                  onTap: () {
+                    _showLanguageDialog(context, l10n);
+                  },
+                );
+              }),
             ]),
 
             const SizedBox(height: 25),
@@ -168,12 +163,8 @@ class SettingsScreen extends GetView<SettingsController> {
 
   // Language Selection Dialog
 
-
   // Language Selection Dialog
-  void _showLanguageDialog(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) {
+  void _showLanguageDialog(BuildContext context, AppLocalizations l10n) {
     final languageController = Get.find<LanguageController>();
 
     Get.dialog(
@@ -265,10 +256,13 @@ class SettingsScreen extends GetView<SettingsController> {
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      leading: Icon(icon, color: iconColor, size: 23),
+      leading: Icon(icon, color: colors.primary, size: 23),
       title: Text(
         title,
-        style: AppTextStyles.body(color: titleColor, weight: FontWeight.w600),
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       subtitle: subtitle == null
           ? null
@@ -321,10 +315,6 @@ class SettingsScreen extends GetView<SettingsController> {
     );
   }
 }
-
-
-
-
 
 // import 'package:flutter/material.dart';
 // import 'package:get/get.dart';

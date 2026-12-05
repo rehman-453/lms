@@ -99,7 +99,7 @@ class ProgressScreen extends GetView<ProgressController> {
 
   // Error State
 
-  Widget _buildErrorState(BuildContext context) {
+  Widget _buildErrorState(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -757,7 +757,7 @@ class ProgressScreen extends GetView<ProgressController> {
               // 'Recent Activity',
              
               style: _heading(context, size: 18, color: colors.onSurface),
-            ,
+            
             ),
             const SizedBox(height: 14),
             if (controller.recentActivities.isEmpty)
