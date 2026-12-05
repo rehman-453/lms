@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lms/app/routes/app_routes.dart';
+import 'package:lms/app/theme/app_colors.dart';
+import 'package:lms/app/theme/app_text_styles.dart';
 import 'package:lms/generated/l10n/app_localizations.dart';
 import 'package:lms/app/controllers/language_controller.dart';
 
@@ -27,14 +29,15 @@ class SettingsScreen extends GetView<SettingsController> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
         title: Text(
-          'Settings',
+          l10n.settings,
+          // 'Settings',
           style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
         ),
-        title: Text(
-          l10n.settings,
-          style: AppTextStyles.heading(size: 22),
-        ),
+        // title: Text(
+        //   l10n.settings,
+        //   style: AppTextStyles.heading(size: 22),
+        // ),
       ),
 
       body: SingleChildScrollView(
@@ -72,7 +75,7 @@ class SettingsScreen extends GetView<SettingsController> {
 
             const SizedBox(height: 25),
 
-            _sectionTitle(context, l10n.appPreference),
+            _sectionTitle(context, l10n.appPreferences),
 
             const SizedBox(height: 10),
 
