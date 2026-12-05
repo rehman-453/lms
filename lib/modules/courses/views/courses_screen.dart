@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:lms/core/widgets/custom_text_field.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../../home/controllers/home_controller.dart';
 
 import 'package:lms/generated/l10n/app_localizations.dart';
@@ -13,9 +12,11 @@ class CoursesScreen extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -23,17 +24,17 @@ class CoursesScreen extends GetView<HomeController> {
             await controller.fetchCategories();
           },
           child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: _buildHeader(l10n)),
-SliverToBoxAdapter(child: _buildSearchField(l10n)),
-SliverToBoxAdapter(child: _buildCategories(l10n)),
-SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
+              SliverToBoxAdapter(child: _buildHeader(context, l10n)),
+SliverToBoxAdapter(child: _buildSearchField(context, l10n)),
+SliverToBoxAdapter(child: _buildCategories(context, l10n)),
+SliverToBoxAdapter(child: _buildSectionHeader(context, l10n)),
               // SliverToBoxAdapter(child: _buildHeader()),
-              // SliverToBoxAdapter(child: _buildSearchField()),
-              // SliverToBoxAdapter(child: _buildCategories()),
-              // SliverToBoxAdapter(child: _buildSectionHeader()),
+              // SliverToBoxAdapter(child: _buildSearchField(context)),
+              // SliverToBoxAdapter(child: _buildCategories(context)),
+              // SliverToBoxAdapter(child: _buildSectionHeader(context)),
               Obx(() {
-                // ALL COURSES API DATA
                 final courses = controller.filteredAllCourses;
 
                 // LOADING STATE
@@ -49,7 +50,7 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                     controller.allCourses.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildErrorState(l10n),
+                    child: _buildErrorState(context, l10n),
                   );
                 }
 
@@ -57,7 +58,7 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                 if (courses.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildEmptyState(l10n),
+                    child: _buildEmptyState(context, l10n),
                   );
                 }
 
@@ -66,7 +67,7 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
-                      return _buildCourseCard(courses[index], l10n);
+                      return _buildCourseCard(context, courses[index], l10n);
                     }, childCount: courses.length),
                   ),
                 );
@@ -78,8 +79,14 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
     );
   }
 
+  // --------------------------------------------------
   // HEADER
-  Widget _buildHeader(AppLocalizations l10n) {
+  // --------------------------------------------------
+
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 18),
       child: Column(
@@ -88,31 +95,42 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
           Text(
             l10n.exploreCourses,
             // 'Explore Courses',
-           style: AppTextStyles.heading(size: 26)),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: colors.onSurface,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
             l10n.discoverCourses,
             // 'Discover courses and learn new skills.',
-            style: AppTextStyles.body(size: 14),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ],
       ),
     );
   }
 
+  // --------------------------------------------------
   // SEARCH FIELD
-  Widget _buildSearchField(AppLocalizations l10n) {
+  // --------------------------------------------------
+
+  Widget _buildSearchField(BuildContext context, AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: CustomTextField(
         hintText: l10n.searchCoursesOrInstructors,
         // hintText: 'Search courses or instructors...',
-
         onChanged: controller.updateSearch,
-
         showBorder: true,
-        fillColor: AppColors.white,
 
+        fillColor: colors.surface,
         fontSize: 13,
 
         contentPadding: const EdgeInsets.symmetric(
@@ -120,10 +138,7 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
           vertical: 15,
         ),
 
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-          color: AppColors.textSecondary,
-        ),
+        prefixIcon: Icon(Icons.search_rounded, color: colors.onSurfaceVariant),
 
         suffixIcon: Obx(() {
           if (controller.searchQuery.value.isEmpty) {
@@ -132,21 +147,23 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
 
           return IconButton(
             onPressed: controller.clearSearch,
-            icon: const Icon(
-              Icons.close_rounded,
-              color: AppColors.textSecondary,
-            ),
+            icon: Icon(Icons.close_rounded, color: colors.onSurfaceVariant),
           );
         }),
 
-        borderColor: AppColors.border,
+        borderColor: colors.outline,
         textInputAction: TextInputAction.search,
       ),
     );
   }
 
+  // --------------------------------------------------
   // CATEGORY FILTERS
-  Widget _buildCategories(AppLocalizations l10n) {
+  // --------------------------------------------------
+
+  Widget _buildCategories(BuildContext context, AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: SizedBox(
@@ -169,28 +186,28 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                     controller.selectedCategory.value == categoryName;
 
                 return GestureDetector(
-                  onTap: () => controller.selectCategory(categoryName),
+                  onTap: () {
+                    controller.selectCategory(categoryName);
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(horizontal: 19),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.white,
+                      color: isSelected ? colors.primary : colors.surface,
                       borderRadius: BorderRadius.circular(25),
                       border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.border,
+                        color: isSelected ? colors.primary : colors.outline,
                       ),
                     ),
                     child: Text(
                       categoryName,
-                      style: AppTextStyles.body(
-                        size: 12,
-                        weight: FontWeight.w600,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                         color: isSelected
-                            ? AppColors.white
-                            : AppColors.textSecondary,
+                            ? colors.onPrimary
+                            : colors.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -203,23 +220,37 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
     );
   }
 
+  // --------------------------------------------------
   // SECTION HEADER
-  Widget _buildSectionHeader(AppLocalizations l10n) {
+  // --------------------------------------------------
+
+  Widget _buildSectionHeader(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 25, 20, 15),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              	l10n.allCourses,
+              l10n.allCourses,
               // 'All Courses',
-               style: AppTextStyles.heading(size: 18)),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
+            ),
           ),
           Obx(() {
             return Text(
               '${controller.filteredAllCourses.length} ${l10n.courses}',
               // '${controller.filteredAllCourses.length} courses',
-              style: AppTextStyles.body(size: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             );
           }),
         ],
@@ -227,21 +258,27 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
     );
   }
 
+  // --------------------------------------------------
   // COURSE CARD
-  Widget _buildCourseCard(
+  // --------------------------------------------------
+
+  Widget _buildCourseCard(BuildContext context, 
   Map<String, dynamic> course,
   AppLocalizations l10n,
 ) {
   // Widget _buildCourseCard(Map<String, dynamic> course) {
-    final int courseId = course['id'] as int;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final int courseId = (course['id'] as num).toInt();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 15),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,16 +290,18 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                 width: 62,
                 height: 62,
                 decoration: BoxDecoration(
-                  color: AppColors.lightBlue,
+                  color: colors.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   _getCourseIcon(course['icon']),
-                  color: AppColors.primary,
+                  color: colors.primary,
                   size: 29,
                 ),
               ),
+
               const SizedBox(width: 13),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,30 +310,44 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                       course['title'].toString(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.heading(size: 14),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
                     ),
+
                     const SizedBox(height: 6),
+
                     Text(
                       '${l10n.by} ${course['instructor']}',
                       // 'By ${course['instructor']}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.body(size: 12),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
+
                     const SizedBox(height: 7),
+
                     Text(
                       course['category'].toString(),
-                      style: AppTextStyles.body(
-                        size: 11,
-                        weight: FontWeight.w600,
-                        color: AppColors.primary,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.primary,
                       ),
                     ),
                   ],
                 ),
               ),
+
+              // FAVORITE BUTTON
               Obx(() {
                 final isFavorite = controller.isFavorite(courseId);
+
                 final isLoading = controller.favoriteLoadingIds.contains(
                   courseId,
                 );
@@ -310,18 +363,21 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                   ),
                   padding: EdgeInsets.zero,
                   icon: isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.primary,
+                          ),
                         )
                       : Icon(
                           isFavorite
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
                           color: isFavorite
-                              ? AppColors.error
-                              : AppColors.textSecondary,
+                              ? colors.error
+                              : colors.onSurfaceVariant,
                           size: 23,
                         ),
                 );
@@ -330,14 +386,18 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
           ),
 
           const SizedBox(height: 15),
-          const Divider(color: AppColors.border, height: 1),
+
+          Divider(color: theme.dividerColor, height: 1),
+
           const SizedBox(height: 13),
 
+          // COURSE INFORMATION
           Wrap(
             spacing: 16,
             runSpacing: 9,
             children: [
               _buildInfo(
+                context,
                 Icons.star_rounded,
                 course['rating'] != null
                     ? double.parse(course['rating'].toString())
@@ -346,62 +406,50 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                     // : 'No rating',
                 AppColors.warning,
               ),
+
               _buildInfo(
+                context,
                 Icons.play_circle_outline_rounded,
                 '${course['lessons_count'] ?? 0} ${l10n.lessons}',
                 // '${course['lessons_count'] ?? 0} lessons',
-                AppColors.textSecondary,
+                colors.onSurfaceVariant,
               ),
+
               _buildInfo(
+                context,
                 Icons.access_time_rounded,
                 '${course['duration_minutes'] ?? 0} ${l10n.minutes}',
                 // '${course['duration_minutes'] ?? 0} mins',
-                AppColors.textSecondary,
+                colors.onSurfaceVariant,
               ),
             ],
           ),
 
-          // Wrap(
-          //   spacing: 16,
-          //   runSpacing: 9,
-          //   children: [
-          //     _buildInfo(
-          //       Icons.star_rounded,
-          //       '${course['rating']}',
-          //       AppColors.warning,
-          //     ),
-          //     _buildInfo(
-          //       Icons.play_circle_outline_rounded,
-          //       '${course['lessons']} lessons',
-          //       AppColors.textSecondary,
-          //     ),
-          //     _buildInfo(
-          //       Icons.access_time_rounded,
-          //       course['duration'].toString(),
-          //       AppColors.textSecondary,
-          //     ),
-          //   ],
-          // ),
           const SizedBox(height: 15),
 
+          // PRICE AND DETAILS BUTTON
           Row(
             children: [
               Expanded(
                 child: Text(
                   course['price'].toString(),
-                  style: AppTextStyles.heading(
-                    size: 16,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.success,
                   ),
                 ),
               ),
+
               SizedBox(
                 height: 38,
                 child: ElevatedButton(
-                  onPressed: () => controller.openCourse(course),
+                  onPressed: () {
+                    controller.openCourse(course);
+                  },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.white,
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 17),
                     shape: RoundedRectangleBorder(
@@ -411,11 +459,7 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
                   child: Text(
                     l10n.viewDetails,
                     // 'View Details',
-                    style: AppTextStyles.body(
-                      size: 12,
-                      weight: FontWeight.w700,
-                      color: AppColors.white,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -426,20 +470,42 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
     );
   }
 
+  // --------------------------------------------------
   // COURSE INFORMATION
-  Widget _buildInfo(IconData icon, String label, Color color) {
+  // --------------------------------------------------
+
+  Widget _buildInfo(
+    BuildContext context,
+    IconData icon,
+    String label,
+    Color color,
+  ) {
+    final theme = Theme.of(context);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 15, color: color),
         const SizedBox(width: 5),
-        Text(label, style: AppTextStyles.body(size: 11)),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
 
+  // --------------------------------------------------
   // EMPTY STATE
-  Widget _buildEmptyState(AppLocalizations l10n) {
+  // --------------------------------------------------
+
+  Widget _buildEmptyState(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 35),
@@ -449,29 +515,43 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
             Container(
               width: 95,
               height: 95,
-              decoration: const BoxDecoration(
-                color: AppColors.lightBlue,
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.search_off_rounded,
                 size: 43,
-                color: AppColors.primary,
+                color: colors.primary,
               ),
             ),
+
             const SizedBox(height: 20),
+
             Text(
-              l10n.noCoursesFound,
+               l10n.noCoursesFound,
               // 'No Courses Found',
-               style: AppTextStyles.heading(size: 19)),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
+            ),
+
             const SizedBox(height: 8),
+
             Text(
               l10n.tryDifferentSearch,
               // 'Try searching with a different keyword or category.',
               textAlign: TextAlign.center,
-              style: AppTextStyles.body(size: 13),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 13,
+                color: colors.onSurfaceVariant,
+              ),
             ),
+
             const SizedBox(height: 18),
+
             TextButton(
               onPressed: () {
                 controller.clearSearch();
@@ -488,32 +568,51 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
     );
   }
 
+  // --------------------------------------------------
   // ERROR STATE
-  Widget _buildErrorState(AppLocalizations l10n) {
+  // --------------------------------------------------
+
+  Widget _buildErrorState(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 30),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
               size: 55,
-              color: AppColors.textSecondary,
+              color: colors.onSurfaceVariant,
             ),
+
             const SizedBox(height: 16),
+
             Text(
               l10n.unableToLoadCourses,
               // 'Unable to Load Courses',
-              style: AppTextStyles.heading(size: 18),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
             ),
+
             const SizedBox(height: 8),
+
             Text(
               controller.allCoursesError.value,
               textAlign: TextAlign.center,
-              style: AppTextStyles.body(size: 13),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 13,
+                color: colors.onSurfaceVariant,
+              ),
             ),
+
             const SizedBox(height: 18),
+
             ElevatedButton.icon(
               onPressed: controller.fetchAllCourses,
               icon: const Icon(Icons.refresh_rounded),
@@ -528,19 +627,27 @@ SliverToBoxAdapter(child: _buildSectionHeader(l10n)),
     );
   }
 
+  // --------------------------------------------------
   // COURSE ICONS
+  // --------------------------------------------------
+
   IconData _getCourseIcon(String? icon) {
     switch (icon) {
       case 'code':
         return Icons.code_rounded;
+
       case 'design':
         return Icons.palette_outlined;
+
       case 'api':
         return Icons.api_rounded;
+
       case 'marketing':
         return Icons.campaign_outlined;
+
       case 'business':
         return Icons.business_center_outlined;
+
       default:
         return Icons.menu_book_rounded;
     }

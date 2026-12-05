@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/onboarding_controller.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -11,15 +9,14 @@ class OnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(OnboardingController());
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     final size = MediaQuery.sizeOf(context);
-
     final isTablet = size.width >= 600;
 
-    final imageHeight = isTablet ? size.height * 0.42 : size.height * 0.38;
-
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -33,56 +30,56 @@ class OnboardingScreen extends StatelessWidget {
                 ),
                 child: TextButton(
                   onPressed: controller.skip,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.onSurfaceVariant,
+                  ),
                   child: Text(
                     'Skip',
-                    style: AppTextStyles.body(
-                      size: 15,
-                      weight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ),
               ),
             ),
 
-            // Slides
+            // Onboarding Slides
             Expanded(
               child: PageView(
                 controller: controller.pageController,
                 onPageChanged: controller.onPageChanged,
-                children: [
+                children: const [
                   OnboardingPage(
-                    imageHeight: imageHeight,
                     icon: Icons.menu_book_rounded,
                     title: 'Learn Anywhere,\nAnytime',
                     description:
                         'Access quality courses and build new skills '
                         'from anywhere, at your own pace.',
-                    backgroundColor: const Color(0xFFEAF0FF),
+                    accentColor: Color(0xFF2F6BFF),
                   ),
                   OnboardingPage(
-                    imageHeight: imageHeight,
                     icon: Icons.workspace_premium_rounded,
                     title: 'Learn From\nExperts',
                     description:
                         'Explore professionally designed courses '
                         'and learn from experienced instructors.',
-                    backgroundColor: const Color(0xFFEDE8FF),
+                    accentColor: Color(0xFF8B5CF6),
                   ),
                   OnboardingPage(
-                    imageHeight: imageHeight,
                     icon: Icons.insights_rounded,
                     title: 'Track Your\nProgress',
                     description:
                         'Stay motivated, track your achievements '
                         'and complete your learning goals.',
-                    backgroundColor: const Color(0xFFE1F6EF),
+                    accentColor: Color(0xFF20B486),
                   ),
                 ],
               ),
             ),
 
-            // Bottom section
+            // Bottom Section
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: isTablet ? 60 : 24,
@@ -90,7 +87,7 @@ class OnboardingScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  // Dots
+                  // Page Indicators
                   Obx(
                     () => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -104,8 +101,8 @@ class OnboardingScreen extends StatelessWidget {
                           height: 8,
                           decoration: BoxDecoration(
                             color: isActive
-                                ? AppColors.primary
-                                : const Color(0xFFDCE3F0),
+                                ? colors.primary
+                                : colors.outlineVariant,
                             borderRadius: BorderRadius.circular(20),
                           ),
                         );
@@ -115,7 +112,7 @@ class OnboardingScreen extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  // Button
+                  // Continue / Get Started Button
                   SizedBox(
                     width: double.infinity,
                     height: 58,
@@ -123,8 +120,8 @@ class OnboardingScreen extends StatelessWidget {
                       () => ElevatedButton(
                         onPressed: controller.nextPage,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.white,
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
@@ -138,14 +135,18 @@ class OnboardingScreen extends StatelessWidget {
                                       controller.totalPages - 1
                                   ? 'Get Started'
                                   : 'Continue',
-                              style: AppTextStyles.body(
-                                size: 16,
-                                weight: FontWeight.bold,
-                                color: AppColors.white,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: colors.onPrimary,
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const Icon(Icons.arrow_forward_rounded),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 20,
+                              color: colors.onPrimary,
+                            ),
                           ],
                         ),
                       ),
@@ -154,11 +155,12 @@ class OnboardingScreen extends StatelessWidget {
 
                   const SizedBox(height: 12),
 
+                  // Footer
                   Text(
                     'Learn • Practice • Grow',
-                    style: AppTextStyles.body(
-                      size: 12,
-                      color: AppColors.textSecondary,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -171,32 +173,41 @@ class OnboardingScreen extends StatelessWidget {
   }
 }
 
+// Onboarding Page
+
 class OnboardingPage extends StatelessWidget {
-  final double imageHeight;
   final IconData icon;
   final String title;
   final String description;
-  final Color backgroundColor;
+  final Color accentColor;
 
   const OnboardingPage({
     super.key,
-    required this.imageHeight,
     required this.icon,
     required this.title,
     required this.description,
-    required this.backgroundColor,
+    required this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     final screenWidth = MediaQuery.sizeOf(context).width;
+
+    // Theme-aware illustration background
+    final illustrationBackground = Color.alphaBlend(
+      accentColor.withValues(alpha: isDark ? 0.20 : 0.10),
+      colors.surface,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Available height inside PageView
         final availableHeight = constraints.maxHeight;
 
-        // Responsive illustration size based on actual available space
+        // Responsive Illustration Size
         final illustrationSize = availableHeight < 400
             ? 150.0
             : screenWidth >= 600
@@ -213,7 +224,7 @@ class OnboardingPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Illustration area
+                  // Illustration Area
                   SizedBox(
                     height: illustrationSize + 30,
                     width: double.infinity,
@@ -225,27 +236,30 @@ class OnboardingPage extends StatelessWidget {
                           alignment: Alignment.center,
                           clipBehavior: Clip.none,
                           children: [
-                            // Background circle
+                            // Background Circle
                             Container(
                               height: illustrationSize,
                               width: illustrationSize,
                               decoration: BoxDecoration(
-                                color: backgroundColor,
+                                color: illustrationBackground,
                                 shape: BoxShape.circle,
                               ),
                             ),
 
-                            // Main icon card
+                            // Main Icon Card
                             Container(
                               height: illustrationSize * 0.58,
                               width: illustrationSize * 0.58,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: colors.surface,
                                 borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: colors.outline.withValues(alpha: 0.65),
+                                ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.10,
+                                    color: Colors.black.withValues(
+                                      alpha: isDark ? 0.18 : 0.06,
                                     ),
                                     blurRadius: 24,
                                     offset: const Offset(0, 10),
@@ -255,11 +269,11 @@ class OnboardingPage extends StatelessWidget {
                               child: Icon(
                                 icon,
                                 size: illustrationSize * 0.35,
-                                color: AppColors.primary,
+                                color: accentColor,
                               ),
                             ),
 
-                            // Top right floating icon
+                            // Top Right Floating Icon
                             Positioned(
                               top: 5,
                               right: 0,
@@ -269,23 +283,23 @@ class OnboardingPage extends StatelessWidget {
                               ),
                             ),
 
-                            // Bottom left floating icon
+                            // Bottom Left Floating Icon
                             Positioned(
                               bottom: 0,
                               left: 0,
                               child: FloatingIcon(
                                 icon: Icons.play_circle_fill_rounded,
-                                color: AppColors.primary,
+                                color: colors.primary,
                               ),
                             ),
 
-                            // Bottom right floating icon
+                            // Bottom Right Floating Icon
                             Positioned(
                               bottom: 15,
                               right: 0,
                               child: FloatingIcon(
                                 icon: Icons.verified_rounded,
-                                color: AppColors.success,
+                                color: const Color(0xFF20B486),
                               ),
                             ),
                           ],
@@ -300,9 +314,10 @@ class OnboardingPage extends StatelessWidget {
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.heading(
-                      size: screenWidth >= 600 ? 30 : 26,
-                      weight: FontWeight.bold,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: screenWidth >= 600 ? 30 : 26,
+                      fontWeight: FontWeight.w800,
+                      color: colors.onSurface,
                     ),
                   ),
 
@@ -314,10 +329,11 @@ class OnboardingPage extends StatelessWidget {
                     child: Text(
                       description,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.body(
-                        size: 14,
-                        color: AppColors.textSecondary,
-                      ).copyWith(height: 1.5),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
 
@@ -332,6 +348,8 @@ class OnboardingPage extends StatelessWidget {
   }
 }
 
+// Floating Icon
+
 class FloatingIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -340,15 +358,20 @@ class FloatingIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       height: 48,
       width: 48,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.outline.withValues(alpha: 0.65)),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.12),
+            color: color.withValues(alpha: isDark ? 0.18 : 0.12),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/progress_controller.dart';
 
 import 'package:lms/generated/l10n/app_localizations.dart';
@@ -12,31 +11,39 @@ class ProgressScreen extends GetView<ProgressController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.courseProgress.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.primary,
+              ),
+            );
           }
 
           if (controller.errorMessage.isNotEmpty &&
               controller.courseProgress.isEmpty) {
-            return _buildErrorState(l10n);
+            return _buildErrorState(context, l10n);
           }
 
           return RefreshIndicator(
+            color: theme.colorScheme.primary,
+            backgroundColor: theme.colorScheme.surface,
             onRefresh: controller.refreshProgress,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                SliverToBoxAdapter(child: _buildHeader(l10n)),
-                SliverToBoxAdapter(child: _buildOverview(l10n)),
-                SliverToBoxAdapter(child: _buildStatistics(l10n)),
-                SliverToBoxAdapter(child: _buildActivityChart(l10n)),
-                SliverToBoxAdapter(child: _buildCourseProgress(l10n)),
-                SliverToBoxAdapter(child: _buildRecentActivity(l10n)),
+                SliverToBoxAdapter(child: _buildHeader(context, l10n)),
+                SliverToBoxAdapter(child: _buildOverview(context, l10n)),
+                SliverToBoxAdapter(child: _buildStatistics(context, l10n)),
+                SliverToBoxAdapter(child: _buildActivityChart(context, l10n)),
+                SliverToBoxAdapter(child: _buildCourseProgress(context, l10n)),
+                SliverToBoxAdapter(child: _buildRecentActivity(context, l10n)),
                 const SliverToBoxAdapter(child: SizedBox(height: 25)),
               ],
             ),
@@ -46,28 +53,74 @@ class ProgressScreen extends GetView<ProgressController> {
     );
   }
 
-  Widget _buildErrorState(AppLocalizations l10n) {
+  // Common text styles
+
+  TextStyle _heading(
+    BuildContext context, {
+    double size = 18,
+    Color? color,
+    FontWeight weight = FontWeight.w700,
+  }) {
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
+      fontSize: size,
+      color: color ?? theme.colorScheme.onSurface,
+      fontWeight: weight,
+    );
+  }
+
+  TextStyle _body(
+    BuildContext context, {
+    double size = 13,
+    Color? color,
+    FontWeight weight = FontWeight.normal,
+  }) {
+    final theme = Theme.of(context);
+
+    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      fontSize: size,
+      color: color ?? theme.colorScheme.onSurfaceVariant,
+      fontWeight: weight,
+    );
+  }
+
+  // Common card decoration
+
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 16}) {
+    final colors = Theme.of(context).colorScheme;
+
+    return BoxDecoration(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: colors.outline),
+    );
+  }
+
+  // Error State
+
+  Widget _buildErrorState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(25),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 45,
-              color: Colors.redAccent,
-            ),
+            Icon(Icons.error_outline_rounded, size: 45, color: colors.error),
             const SizedBox(height: 12),
             Text(
               controller.errorMessage.value,
               textAlign: TextAlign.center,
-              style: AppTextStyles.body(size: 13),
+              style: _body(context, size: 13, color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
+            ElevatedButton.icon(
               onPressed: controller.refreshProgress,
-              child: Text(
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(
                 l10n.tryAgain,
                 // 'Try Again'
               ),
@@ -79,7 +132,10 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Header
-  Widget _buildHeader(AppLocalizations l10n) {
+
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Column(
@@ -88,13 +144,18 @@ class ProgressScreen extends GetView<ProgressController> {
           Text(
             l10n.myProgress,
             // 'My Progress',
-            style: AppTextStyles.heading(size: 25),
+            style: _heading(
+              context,
+              size: 25,
+              color: colors.onSurface,
+              weight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             l10n.trackLearningJourney,
             // 'Track your learning journey and achievements.',
-            style: AppTextStyles.body(size: 13),
+            style: _body(context, size: 13),
           ),
         ],
       ),
@@ -102,7 +163,11 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Overall Overview
-  Widget _buildOverview(AppLocalizations l10n) {
+
+  Widget _buildOverview(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final progress = controller.overallProgress.value;
 
@@ -110,8 +175,16 @@ class ProgressScreen extends GetView<ProgressController> {
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.primary, AppColors.primaryDark],
+          gradient: LinearGradient(
+            colors: [
+              colors.primary,
+              Color.lerp(
+                    colors.primary,
+                    colors.secondary,
+                    theme.brightness == Brightness.dark ? 0.35 : 0.22,
+                  ) ??
+                  colors.primary,
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -160,9 +233,10 @@ class ProgressScreen extends GetView<ProgressController> {
                     children: [
                       Text(
                         '$progress%',
-                        style: AppTextStyles.heading(
-                          size: 38,
+                        style: const TextStyle(
                           color: Colors.white,
+                          fontSize: 38,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -252,7 +326,11 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Statistics
-  Widget _buildStatistics(AppLocalizations l10n) {
+
+  Widget _buildStatistics(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final stats = [
         {
@@ -261,7 +339,6 @@ class ProgressScreen extends GetView<ProgressController> {
           'value': '${controller.completedLessons.value}',
           'icon': Icons.menu_book_rounded,
           'color': const Color(0xFF2F6BFF),
-          'background': const Color(0xFFEAF0FF),
         },
         {
           'title': l10n.learningHours,
@@ -269,7 +346,6 @@ class ProgressScreen extends GetView<ProgressController> {
           'value': controller.totalLearningHours.value.toStringAsFixed(1),
           'icon': Icons.access_time_rounded,
           'color': const Color(0xFF8B5CF6),
-          'background': const Color(0xFFF0EAFE),
         },
         {
           'title': l10n.quizAverage,
@@ -277,7 +353,6 @@ class ProgressScreen extends GetView<ProgressController> {
           'value': '${controller.averageQuizScore.value.toStringAsFixed(0)}%',
           'icon': Icons.emoji_events_rounded,
           'color': const Color(0xFF20B486),
-          'background': const Color(0xFFE4F8F1),
         },
         {
           'title': l10n.totalCourses,
@@ -285,7 +360,6 @@ class ProgressScreen extends GetView<ProgressController> {
           'value': '${controller.totalCourses.value}',
           'icon': Icons.school_rounded,
           'color': const Color(0xFFFFA629),
-          'background': const Color(0xFFFFF3DE),
         },
       ];
 
@@ -303,14 +377,18 @@ class ProgressScreen extends GetView<ProgressController> {
           ),
           itemBuilder: (context, index) {
             final item = stats[index];
+            final itemColor = item['color'] as Color;
+
+            final iconBackground = Color.alphaBlend(
+              itemColor.withValues(
+                alpha: theme.brightness == Brightness.dark ? 0.20 : 0.12,
+              ),
+              colors.surface,
+            );
 
             return Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
+              decoration: _cardDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -318,14 +396,15 @@ class ProgressScreen extends GetView<ProgressController> {
                   Row(
                     children: [
                       Container(
+                        height: 34,
                         width: 34,
                         decoration: BoxDecoration(
-                          color: item['background'] as Color,
+                          color: iconBackground,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           item['icon'] as IconData,
-                          color: item['color'] as Color,
+                          color: itemColor,
                           size: 18,
                         ),
                       ),
@@ -334,7 +413,11 @@ class ProgressScreen extends GetView<ProgressController> {
                         child: Text(
                           item['title'] as String,
                           textAlign: TextAlign.end,
-                          style: AppTextStyles.body(size: 10),
+                          style: _body(
+                            context,
+                            size: 10,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -342,7 +425,12 @@ class ProgressScreen extends GetView<ProgressController> {
                   const SizedBox(height: 10),
                   Text(
                     item['value'] as String,
-                    style: AppTextStyles.heading(size: 21),
+                    style: _heading(
+                      context,
+                      size: 21,
+                      color: colors.onSurface,
+                      weight: FontWeight.w800,
+                    ),
                   ),
                 ],
               ),
@@ -355,55 +443,55 @@ class ProgressScreen extends GetView<ProgressController> {
 
   // Learning Activity Chart
 
-  Widget _buildActivityChart(AppLocalizations l10n) {
+  Widget _buildActivityChart(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Obx(() {
       final activities = controller.weeklyActivity;
 
       return Container(
         margin: const EdgeInsets.fromLTRB(20, 24, 20, 0),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
-        ),
+        decoration: _cardDecoration(context, radius: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               l10n.learningActivity,
               // 'Learning Activity',
-              style: AppTextStyles.heading(size: 16),
+              style: _heading(context, size: 16),
             ),
             const SizedBox(height: 5),
             Text(
               l10n.hoursSpentLearning,
               // 'Hours spent learning',
-              style: AppTextStyles.body(size: 12),
+              style: _body(context, size: 12),
             ),
             const SizedBox(height: 18),
-
             Row(
               children: [
                 Expanded(
                   child: Text(
                     '${controller.activityTotalHours.value.toStringAsFixed(1)} hours',
-                    style: AppTextStyles.heading(
+                    style: _heading(
+                      context,
                       size: 24,
-                      color: AppColors.primary,
+                      color: colors.primary,
+                      weight: FontWeight.w800,
                     ),
                   ),
                 ),
-                _buildPeriodSelector(),
+                _buildPeriodSelector(context),
               ],
             ),
-
             const SizedBox(height: 22),
-
             if (controller.isActivityLoading.value)
-              const SizedBox(
+              SizedBox(
                 height: 160,
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(
+                  child: CircularProgressIndicator(color: colors.primary),
+                ),
               )
             else if (controller.activityErrorMessage.value.isNotEmpty)
               SizedBox(
@@ -412,7 +500,7 @@ class ProgressScreen extends GetView<ProgressController> {
                   child: Text(
                     controller.activityErrorMessage.value,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.body(size: 12),
+                    style: _body(context, size: 12),
                   ),
                 ),
               )
@@ -423,7 +511,7 @@ class ProgressScreen extends GetView<ProgressController> {
                   child: Text(
                     l10n.noLearningActivity,
                     // 'No learning activity found.',
-                    style: AppTextStyles.body(size: 12),
+                    style: _body(context, size: 12),
                   ),
                 ),
               )
@@ -436,9 +524,9 @@ class ProgressScreen extends GetView<ProgressController> {
                     final hours = (activity['hours'] as num).toDouble();
                     final maxHours = controller.maxWeeklyHours;
 
-                    final barHeight = hours <= 0
+                    final barHeight = hours <= 0 || maxHours <= 0
                         ? 4.0
-                        : ((hours / maxHours) * 85).clamp(4.0, 85.0);
+                        : ((hours / maxHours) * 85).clamp(4.0, 85.0).toDouble();
 
                     return Expanded(
                       child: Padding(
@@ -450,13 +538,11 @@ class ProgressScreen extends GetView<ProgressController> {
                               child: Center(
                                 child: Text(
                                   hours.toStringAsFixed(1),
-                                  style: AppTextStyles.body(size: 9),
+                                  style: _body(context, size: 9),
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 5),
-
                             Expanded(
                               child: Align(
                                 alignment: Alignment.bottomCenter,
@@ -464,7 +550,7 @@ class ProgressScreen extends GetView<ProgressController> {
                                   height: barHeight,
                                   width: double.infinity,
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(
+                                    color: colors.primary.withValues(
                                       alpha: hours == maxHours && hours > 0
                                           ? 1
                                           : 0.35,
@@ -474,9 +560,7 @@ class ProgressScreen extends GetView<ProgressController> {
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 8),
-
                             SizedBox(
                               height: 18,
                               child: Center(
@@ -484,7 +568,7 @@ class ProgressScreen extends GetView<ProgressController> {
                                   activity['day'] as String,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.body(size: 9),
+                                  style: _body(context, size: 9),
                                 ),
                               ),
                             ),
@@ -501,11 +585,15 @@ class ProgressScreen extends GetView<ProgressController> {
     });
   }
 
-  Widget _buildPeriodSelector() {
+  // Period Selector
+
+  Widget _buildPeriodSelector(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -516,20 +604,30 @@ class ProgressScreen extends GetView<ProgressController> {
 
             return GestureDetector(
               onTap: () => controller.changePeriod(index),
-              child: Container(
+              behavior: HitTestBehavior.opaque,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.white : Colors.transparent,
+                  color: selected ? colors.surface : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ]
+                      : [],
                 ),
                 child: Text(
                   controller.periods[index],
-                  style: AppTextStyles.body(
+                  style: _body(
+                    context,
                     size: 10,
+                    color: selected ? colors.primary : colors.onSurfaceVariant,
                     weight: selected ? FontWeight.bold : FontWeight.normal,
-                    color: selected
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -541,7 +639,10 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Course Progress
-  Widget _buildCourseProgress(AppLocalizations l10n) {
+
+  Widget _buildCourseProgress(BuildContext context, AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+
     return Obx(() {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 25, 20, 0),
@@ -554,12 +655,12 @@ class ProgressScreen extends GetView<ProgressController> {
                   child: Text(
                     l10n.courseProgress,
                     // 'Course Progress',
-                    style: AppTextStyles.heading(size: 18),
+                    style: _heading(context, size: 18, color: colors.onSurface),
                   ),
                 ),
                 Text(
                   '${controller.totalCourses.value} Courses',
-                  style: AppTextStyles.body(size: 12),
+                  style: _body(context, size: 12),
                 ),
               ],
             ),
@@ -568,7 +669,7 @@ class ProgressScreen extends GetView<ProgressController> {
               Text(
                 l10n.noEnrolledCourses,
                 // 'No enrolled courses found.',
-                style: AppTextStyles.body(size: 12),
+                style: _body(context, size: 12),
               ),
             ...controller.courseProgress.map((course) {
               final progress = (course['progress'] as num).toDouble();
@@ -577,11 +678,7 @@ class ProgressScreen extends GetView<ProgressController> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: AppColors.border),
-                ),
+                decoration: _cardDecoration(context, radius: 15),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -592,24 +689,30 @@ class ProgressScreen extends GetView<ProgressController> {
                             course['title'] as String,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.body(
+                            style: _body(
+                              context,
                               size: 14,
                               weight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: colors.onSurface,
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           '${(progress * 100).round()}%',
-                          style: AppTextStyles.heading(size: 13, color: color),
+                          style: _heading(
+                            context,
+                            size: 13,
+                            color: color,
+                            weight: FontWeight.w800,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       course['category'] as String,
-                      style: AppTextStyles.body(size: 11),
+                      style: _body(context, size: 11),
                     ),
                     const SizedBox(height: 13),
                     ClipRRect(
@@ -617,15 +720,15 @@ class ProgressScreen extends GetView<ProgressController> {
                       child: LinearProgressIndicator(
                         value: progress.clamp(0.0, 1.0),
                         minHeight: 7,
-                        backgroundColor: AppColors.background,
-                        valueColor: AlwaysStoppedAnimation(color),
+                        backgroundColor: colors.surfaceContainerHighest,
+                        valueColor: AlwaysStoppedAnimation<Color>(color),
                       ),
                     ),
                     const SizedBox(height: 9),
                     Text(
                       '${course['completedLessons']} of '
                       '${course['totalLessons']} lessons completed',
-                      style: AppTextStyles.body(size: 11),
+                      style: _body(context, size: 11),
                     ),
                   ],
                 ),
@@ -638,7 +741,10 @@ class ProgressScreen extends GetView<ProgressController> {
   }
 
   // Recent Activity
-  Widget _buildRecentActivity(AppLocalizations l10n) {
+
+  Widget _buildRecentActivity(BuildContext context, AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+
     return Obx(() {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
@@ -646,36 +752,44 @@ class ProgressScreen extends GetView<ProgressController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
+              
               l10n.recentActivity,
               // 'Recent Activity',
-              style: AppTextStyles.heading(size: 18),
+             
+              style: _heading(context, size: 18, color: colors.onSurface),
+            ,
             ),
             const SizedBox(height: 14),
             if (controller.recentActivities.isEmpty)
               Text(
                 l10n.noRecentActivities,
                 // 'No recent activities found.',
-                style: AppTextStyles.body(size: 12),
+                style: _body(context, size: 12),
               ),
             ...controller.recentActivities.map((activity) {
               final color = Color(activity['color'] as int);
               final isQuiz = activity['icon'] == 'quiz';
 
+              final iconBackground = Color.alphaBlend(
+                color.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.20
+                      : 0.10,
+                ),
+                colors.surface,
+              );
+
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
-                ),
+                decoration: _cardDecoration(context, radius: 14),
                 child: Row(
                   children: [
                     Container(
                       height: 43,
                       width: 43,
                       decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.10),
+                        color: iconBackground,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -693,21 +807,23 @@ class ProgressScreen extends GetView<ProgressController> {
                             activity['title'] as String,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.body(
+                            style: _body(
+                              context,
                               size: 13,
                               weight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: colors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             activity['subtitle'] as String,
-                            style: AppTextStyles.body(size: 11),
+                            style: _body(context, size: 11),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             activity['type'] as String,
-                            style: AppTextStyles.body(
+                            style: _body(
+                              context,
                               size: 10,
                               color: color,
                               weight: FontWeight.w600,
@@ -719,7 +835,7 @@ class ProgressScreen extends GetView<ProgressController> {
                     const SizedBox(width: 6),
                     Text(
                       activity['time'] as String,
-                      style: AppTextStyles.body(size: 9),
+                      style: _body(context, size: 9),
                     ),
                   ],
                 ),

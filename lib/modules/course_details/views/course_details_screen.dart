@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/course_details_controller.dart';
 
 class CourseDetailsScreen extends GetView<CourseDetailsController> {
@@ -11,14 +10,21 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final theme = Theme.of(context);
+      final colors = theme.colorScheme;
+
       if (controller.isLoading.value &&
           controller.courseDetails.value == null) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          body: const Center(child: CircularProgressIndicator()),
+        );
       }
 
       if (controller.errorMessage.value.isNotEmpty &&
           controller.courseDetails.value == null) {
         return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(title: const Text('Course Details')),
           body: Center(
             child: Padding(
@@ -29,6 +35,9 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                   Text(
                     controller.errorMessage.value,
                     textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -43,28 +52,39 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
       }
 
       if (controller.course.isEmpty && controller.courseDetails.value == null) {
-        return const Scaffold(body: Center(child: Text('Course not found')));
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          body: Center(
+            child: Text(
+              'Course not found',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.onSurface,
+              ),
+            ),
+          ),
+        );
       }
 
       return Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildTopBar(),
-                _buildCourseHeader(),
-                _buildCourseStats(),
-                _buildAboutSection(),
-                _buildOutcomesSection(),
-                _buildCurriculumSection(),
-                _buildInstructorSection(),
+                _buildTopBar(context),
+                _buildCourseHeader(context),
+                _buildCourseStats(context),
+                _buildAboutSection(context),
+                _buildOutcomesSection(context),
+                _buildCurriculumSection(context),
+                _buildInstructorSection(context),
                 const SizedBox(height: 20),
               ],
             ),
           ),
         ),
-        bottomNavigationBar: _buildBottomBar(),
+        bottomNavigationBar: _buildBottomBar(context),
       );
     });
   }
@@ -73,20 +93,27 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // TOP BAR
   // --------------------------------------------------
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 16, 12),
       child: Row(
         children: [
           IconButton(
-            onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: Get.back,
+            icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
           ),
           Expanded(
             child: Text(
               'Course Details',
               textAlign: TextAlign.center,
-              style: AppTextStyles.heading(size: 17),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: colors.onSurface,
+              ),
             ),
           ),
           Obx(() {
@@ -98,7 +125,7 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                 favorite
                     ? Icons.favorite_rounded
                     : Icons.favorite_border_rounded,
-                color: favorite ? AppColors.error : AppColors.textPrimary,
+                color: favorite ? colors.error : colors.onSurface,
               ),
             );
           }),
@@ -111,7 +138,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // COURSE HEADER
   // --------------------------------------------------
 
-  Widget _buildCourseHeader() {
+  Widget _buildCourseHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       child: Column(
@@ -121,8 +151,8 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
             width: double.infinity,
             height: 185,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
+              gradient: LinearGradient(
+                colors: [colors.primary, colors.secondary],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -136,7 +166,7 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                   child: Icon(
                     _getCourseIcon(controller.course['icon']?.toString()),
                     size: 125,
-                    color: Colors.white.withValues(alpha: 0.17),
+                    color: colors.onPrimary.withValues(alpha: 0.17),
                   ),
                 ),
                 Padding(
@@ -151,15 +181,15 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
+                          color: colors.onPrimary.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           controller.category,
-                          style: AppTextStyles.body(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: Colors.white,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: colors.onPrimary,
                           ),
                         ),
                       ),
@@ -170,9 +200,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                             controller.courseTitle,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.heading(
-                              size: 22,
-                              color: Colors.white,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: colors.onPrimary,
                             ),
                           ),
                         ),
@@ -194,20 +225,27 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
               const SizedBox(width: 5),
               Text(
                 controller.rating,
-                style: AppTextStyles.body(
-                  size: 13,
-                  weight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: colors.onSurface,
                 ),
               ),
               const SizedBox(width: 8),
-              Text('Course rating', style: AppTextStyles.body(size: 12)),
+              Text(
+                'Course rating',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
               const Spacer(),
               Text(
                 controller.price,
-                style: AppTextStyles.heading(
-                  size: 16,
-                  color: AppColors.success,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: colors.tertiary,
                 ),
               ),
             ],
@@ -221,36 +259,41 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // COURSE STATS
   // --------------------------------------------------
 
-  Widget _buildCourseStats() {
+  Widget _buildCourseStats(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: colors.outline),
         ),
         child: Row(
           children: [
             Expanded(
               child: _buildStat(
+                context,
                 Icons.play_lesson_outlined,
                 '${controller.totalLessons}',
                 'Lessons',
               ),
             ),
-            _buildVerticalDivider(),
+            _buildVerticalDivider(context),
             Expanded(
               child: _buildStat(
+                context,
                 Icons.access_time_rounded,
                 controller.duration,
                 'Duration',
               ),
             ),
-            _buildVerticalDivider(),
+            _buildVerticalDivider(context),
             Expanded(
               child: _buildStat(
+                context,
                 Icons.signal_cellular_alt_rounded,
                 controller.level,
                 'Level',
@@ -262,35 +305,68 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
     );
   }
 
-  Widget _buildStat(IconData icon, String value, String label) {
+  Widget _buildStat(
+    BuildContext context,
+    IconData icon,
+    String value,
+    String label,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Column(
       children: [
-        Icon(icon, color: AppColors.primary, size: 22),
+        Icon(icon, color: colors.primary, size: 22),
         const SizedBox(height: 8),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.heading(size: 14),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: colors.onSurface,
+          ),
         ),
         const SizedBox(height: 4),
-        Text(label, style: AppTextStyles.body(size: 11)),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            color: colors.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildVerticalDivider() {
-    return Container(width: 1, height: 48, color: AppColors.border);
+  Widget _buildVerticalDivider(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 48,
+      color: Theme.of(context).dividerColor,
+    );
   }
 
   // --------------------------------------------------
   // ABOUT COURSE
   // --------------------------------------------------
 
-  Widget _buildAboutSection() {
+  Widget _buildAboutSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return _buildSection(
+      context: context,
       title: 'About This Course',
-      child: Text(controller.description, style: AppTextStyles.body(size: 13)),
+      child: Text(
+        controller.description,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontSize: 13,
+          color: colors.onSurfaceVariant,
+          height: 1.5,
+        ),
+      ),
     );
   }
 
@@ -298,8 +374,12 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // LEARNING OUTCOMES
   // --------------------------------------------------
 
-  Widget _buildOutcomesSection() {
+  Widget _buildOutcomesSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return _buildSection(
+      context: context,
       title: 'What You Will Learn',
       child: Column(
         children: controller.learningOutcomes.map((outcome) {
@@ -308,18 +388,18 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_rounded,
-                  color: AppColors.success,
+                  color: colors.tertiary,
                   size: 19,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     outcome['title'].toString(),
-                    style: AppTextStyles.body(
-                      size: 13,
-                      color: AppColors.textPrimary,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 13,
+                      color: colors.onSurface,
                     ),
                   ),
                 ),
@@ -335,16 +415,20 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // COURSE CURRICULUM
   // --------------------------------------------------
 
-  Widget _buildCurriculumSection() {
+  Widget _buildCurriculumSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return _buildSection(
+      context: context,
       title: 'Course Curriculum',
       trailing: Obx(
         () => Text(
           '${controller.curriculum.length} sections',
-          style: AppTextStyles.body(
-            size: 12,
-            color: AppColors.primary,
-            weight: FontWeight.w600,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 12,
+            color: colors.primary,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -365,7 +449,9 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
         if (curriculum.isEmpty) {
           return Text(
             'No curriculum available yet.',
-            style: AppTextStyles.body(size: 12),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           );
         }
 
@@ -385,9 +471,9 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
             return Container(
               margin: const EdgeInsets.only(bottom: 11),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colors.outline),
               ),
               child: Column(
                 children: [
@@ -406,10 +492,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                                 Text(
                                   section['title']?.toString() ??
                                       'Untitled Section',
-                                  style: AppTextStyles.body(
-                                    size: 13,
-                                    weight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 5),
@@ -417,22 +503,27 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                                   children: [
                                     Text(
                                       '${lessons.length} lessons',
-                                      style: AppTextStyles.body(size: 11),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            fontSize: 11,
+                                            color: colors.onSurfaceVariant,
+                                          ),
                                     ),
                                     if (enrolled) ...[
                                       const SizedBox(width: 9),
                                       Text(
                                         '$completedCount/${lessons.length} completed',
-                                        style: AppTextStyles.body(
-                                          size: 11,
-                                          color:
-                                              completedCount ==
-                                                      lessons.length &&
-                                                  lessons.isNotEmpty
-                                              ? AppColors.success
-                                              : AppColors.textSecondary,
-                                          weight: FontWeight.w600,
-                                        ),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              fontSize: 11,
+                                              color:
+                                                  completedCount ==
+                                                          lessons.length &&
+                                                      lessons.isNotEmpty
+                                                  ? colors.tertiary
+                                                  : colors.onSurfaceVariant,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                       ),
                                     ],
                                   ],
@@ -444,7 +535,7 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                             isExpanded
                                 ? Icons.keyboard_arrow_up_rounded
                                 : Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textSecondary,
+                            color: colors.onSurfaceVariant,
                           ),
                         ],
                       ),
@@ -453,14 +544,12 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
 
                   // SECTION LESSONS
                   if (isExpanded) ...[
-                    const Divider(height: 1, color: AppColors.border),
+                    Divider(height: 1, color: theme.dividerColor),
                     ...List.generate(lessons.length, (lessonIndex) {
                       final lesson = lessons[lessonIndex];
 
                       final isPreview = lesson['is_preview'] == true;
-
                       final canAccess = enrolled || isPreview;
-
                       final completed = controller.isLessonCompleted(
                         lesson['id'],
                       );
@@ -472,6 +561,8 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                               'Enrollment Required',
                               'Please enroll in this course to access lessons.',
                               snackPosition: SnackPosition.BOTTOM,
+                              backgroundColor: colors.surface,
+                              colorText: colors.onSurface,
                             );
                             return;
                           }
@@ -493,20 +584,20 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                                     : Icons.lock_outline_rounded,
                                 size: 20,
                                 color: completed
-                                    ? AppColors.success
+                                    ? colors.tertiary
                                     : canAccess
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
                               ),
                               const SizedBox(width: 11),
                               Expanded(
                                 child: Text(
                                   lesson['title']?.toString() ??
                                       'Untitled Lesson',
-                                  style: AppTextStyles.body(
-                                    size: 12,
-                                    color: AppColors.textPrimary,
-                                    weight: completed
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 12,
+                                    color: colors.onSurface,
+                                    fontWeight: completed
                                         ? FontWeight.w600
                                         : FontWeight.normal,
                                   ),
@@ -515,10 +606,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                               if (isPreview && !enrolled) ...[
                                 Text(
                                   'Preview',
-                                  style: AppTextStyles.body(
-                                    size: 10,
-                                    color: AppColors.primary,
-                                    weight: FontWeight.w600,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 10,
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -526,17 +617,20 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                               if (completed) ...[
                                 Text(
                                   'Completed',
-                                  style: AppTextStyles.body(
-                                    size: 10,
-                                    color: AppColors.success,
-                                    weight: FontWeight.w600,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 10,
+                                    color: colors.tertiary,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                               ],
                               Text(
                                 lesson['duration']?.toString() ?? 'N/A',
-                                style: AppTextStyles.body(size: 11),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11,
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
@@ -557,8 +651,12 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // INSTRUCTOR
   // --------------------------------------------------
 
-  Widget _buildInstructorSection() {
+  Widget _buildInstructorSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return _buildSection(
+      context: context,
       title: 'Your Instructor',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,14 +665,15 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
             children: [
               CircleAvatar(
                 radius: 27,
-                backgroundColor: AppColors.lightBlue,
+                backgroundColor: colors.primaryContainer,
                 child: Text(
                   controller.instructor.isNotEmpty
                       ? controller.instructor[0].toUpperCase()
                       : 'I',
-                  style: AppTextStyles.heading(
-                    size: 20,
-                    color: AppColors.primary,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onPrimaryContainer,
                   ),
                 ),
               ),
@@ -585,10 +684,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                   children: [
                     Text(
                       controller.instructor,
-                      style: AppTextStyles.body(
-                        size: 14,
-                        weight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -596,7 +695,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
                       controller.instructorQualification.isNotEmpty
                           ? controller.instructorQualification
                           : 'Course Instructor',
-                      style: AppTextStyles.body(size: 12),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -607,12 +709,22 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
             const SizedBox(height: 12),
             Text(
               controller.instructorSpecialization,
-              style: AppTextStyles.body(size: 12),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
           if (controller.instructorBio.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(controller.instructorBio, style: AppTextStyles.body(size: 12)),
+            Text(
+              controller.instructorBio,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
           ],
         ],
       ),
@@ -624,10 +736,14 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // --------------------------------------------------
 
   Widget _buildSection({
+    required BuildContext context,
     required String title,
     required Widget child,
     Widget? trailing,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
       child: Column(
@@ -636,7 +752,14 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
           Row(
             children: [
               Expanded(
-                child: Text(title, style: AppTextStyles.heading(size: 17)),
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onSurface,
+                  ),
+                ),
               ),
               if (trailing != null) trailing,
             ],
@@ -652,14 +775,17 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
   // BOTTOM ENROLLMENT BUTTON
   // --------------------------------------------------
 
-  Widget _buildBottomBar() {
+  Widget _buildBottomBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return SafeArea(
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          border: Border(top: BorderSide(color: AppColors.border)),
+          color: colors.surface,
+          border: Border(top: BorderSide(color: theme.dividerColor)),
         ),
         child: Obx(() {
           final enrolled = controller.isEnrolled.value;
@@ -670,9 +796,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
             child: ElevatedButton(
               onPressed: enrolled ? null : controller.enrollNow,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                disabledBackgroundColor: AppColors.success,
-                foregroundColor: AppColors.white,
+                backgroundColor: colors.primary,
+                disabledBackgroundColor: colors.tertiary,
+                foregroundColor: colors.onPrimary,
+                disabledForegroundColor: colors.onTertiary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -680,10 +807,10 @@ class CourseDetailsScreen extends GetView<CourseDetailsController> {
               ),
               child: Text(
                 enrolled ? 'Enrolled' : 'Enroll Now',
-                style: AppTextStyles.body(
-                  size: 14,
-                  weight: FontWeight.w700,
-                  color: AppColors.white,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: enrolled ? colors.onTertiary : colors.onPrimary,
                 ),
               ),
             ),

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lms/core/widgets/custom_text_field.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/edit_profile_controller.dart';
 
 class EditProfileScreen extends GetView<EditProfileController> {
@@ -11,25 +9,37 @@ class EditProfileScreen extends GetView<EditProfileController> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colors.onSurface,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: AppColors.textPrimary,
+            color: colors.onSurface,
             size: 20,
           ),
         ),
-        title: Text('Edit Profile', style: AppTextStyles.heading(size: 22)),
+        title: Text(
+          'Edit Profile',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: colors.onSurface,
+          ),
+        ),
       ),
       body: Obx(() {
         if (controller.isFetchingProfile.value) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
+          return Center(
+            child: CircularProgressIndicator(color: colors.primary),
           );
         }
 
@@ -63,17 +73,19 @@ class EditProfileScreen extends GetView<EditProfileController> {
                               onTap: controller.pickProfileImage,
                               child: CircleAvatar(
                                 radius: 52,
-                                backgroundColor: AppColors.lightBlue,
+                                backgroundColor: colors.surfaceContainerHighest,
                                 backgroundImage: imageProvider,
                                 child: imageProvider == null
-                                    ? const Icon(
-                                        Icons.person,
+                                    ? Icon(
+                                        Icons.person_rounded,
                                         size: 55,
-                                        color: AppColors.primary,
+                                        color: colors.primary,
                                       )
                                     : null,
                               ),
                             ),
+
+                            // Camera Button
                             Positioned(
                               right: 0,
                               bottom: 0,
@@ -82,13 +94,17 @@ class EditProfileScreen extends GetView<EditProfileController> {
                                 child: Container(
                                   height: 34,
                                   width: 34,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
+                                  decoration: BoxDecoration(
+                                    color: colors.primary,
                                     shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: colors.surface,
+                                      width: 2,
+                                    ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.camera_alt_outlined,
-                                    color: Colors.white,
+                                    color: colors.onPrimary,
                                     size: 18,
                                   ),
                                 ),
@@ -100,13 +116,15 @@ class EditProfileScreen extends GetView<EditProfileController> {
 
                       const SizedBox(height: 12),
 
+                      // Change Profile Photo
                       GestureDetector(
                         onTap: controller.pickProfileImage,
                         child: Text(
                           'Change Profile Photo',
-                          style: AppTextStyles.body(
-                            color: AppColors.primary,
-                            weight: FontWeight.w600,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
                           ),
                         ),
                       ),
@@ -125,16 +143,17 @@ class EditProfileScreen extends GetView<EditProfileController> {
 
                         return TextButton.icon(
                           onPressed: controller.removeProfileImage,
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: AppColors.error,
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: colors.error,
                             size: 18,
                           ),
                           label: Text(
                             'Remove Photo',
-                            style: AppTextStyles.body(
-                              color: AppColors.error,
-                              weight: FontWeight.w600,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.error,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
                             ),
                           ),
                         );
@@ -146,19 +165,21 @@ class EditProfileScreen extends GetView<EditProfileController> {
                 const SizedBox(height: 32),
 
                 // Full Name
-                _label('Full Name'),
+                _label(context, 'Full Name'),
                 _textField(
+                  context: context,
                   controller: controller.nameController,
                   hint: 'Enter your full name',
-                  icon: Icons.person_outline,
+                  icon: Icons.person_outline_rounded,
                   validator: controller.validateName,
                 ),
 
                 const SizedBox(height: 20),
 
                 // Email
-                _label('Email Address'),
+                _label(context, 'Email Address'),
                 _textField(
+                  context: context,
                   controller: controller.emailController,
                   hint: 'Enter your email',
                   icon: Icons.email_outlined,
@@ -169,8 +190,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
                 const SizedBox(height: 20),
 
                 // Phone
-                _label('Phone Number'),
+                _label(context, 'Phone Number'),
                 _textField(
+                  context: context,
                   controller: controller.phoneController,
                   hint: 'Enter your phone number',
                   icon: Icons.phone_outlined,
@@ -181,8 +203,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
                 const SizedBox(height: 20),
 
                 // Student ID
-                _label('Student ID'),
+                _label(context, 'Student ID'),
                 _textField(
+                  context: context,
                   controller: controller.studentIdController,
                   hint: 'Student ID',
                   icon: Icons.badge_outlined,
@@ -195,41 +218,44 @@ class EditProfileScreen extends GetView<EditProfileController> {
                 SizedBox(
                   width: double.infinity,
                   height: 54,
-                  child: Obx(
-                    () => ElevatedButton(
-                      onPressed: controller.isLoading.value
-                          ? null
-                          : controller.saveProfile,
+                  child: Obx(() {
+                    final isLoading = controller.isLoading.value;
+
+                    return ElevatedButton(
+                      onPressed: isLoading ? null : controller.saveProfile,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: AppColors.primary.withValues(
-                          alpha: 0.6,
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.onPrimary,
+                        disabledBackgroundColor: colors.primary.withValues(
+                          alpha: 0.55,
+                        ),
+                        disabledForegroundColor: colors.onPrimary.withValues(
+                          alpha: 0.75,
                         ),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: controller.isLoading.value
-                          ? const SizedBox(
+                      child: isLoading
+                          ? SizedBox(
                               height: 22,
                               width: 22,
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: colors.onPrimary,
                                 strokeWidth: 2,
                               ),
                             )
                           : Text(
                               'Save Changes',
-                              style: AppTextStyles.body(
-                                color: Colors.white,
-                                weight: FontWeight.bold,
-                                size: 15,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: colors.onPrimary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
                               ),
                             ),
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ],
             ),
@@ -239,20 +265,29 @@ class EditProfileScreen extends GetView<EditProfileController> {
     );
   }
 
-  Widget _label(String text) {
+  // Label
+
+  Widget _label(BuildContext context, String text) {
+    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: AppTextStyles.body(
-          color: AppColors.textPrimary,
-          weight: FontWeight.w600,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
         ),
       ),
     );
   }
 
+  // Custom Text Field
+
   Widget _textField({
+    required BuildContext context,
     required TextEditingController controller,
     required String hint,
     required IconData icon,
@@ -260,6 +295,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
     TextInputType keyboardType = TextInputType.text,
     bool readOnly = false,
   }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return CustomTextField(
       textFieldController: controller,
       hintText: hint,
@@ -267,11 +305,12 @@ class EditProfileScreen extends GetView<EditProfileController> {
       keyboardType: keyboardType,
       readOnly: readOnly,
       showBorder: true,
-      fillColor: AppColors.white,
-      borderColor: AppColors.border,
+      fillColor: colors.surface,
+      borderColor: colors.outline,
+      textColor: colors.onSurface,
       fontSize: 14,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-      prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 21),
+      prefixIcon: Icon(icon, color: colors.onSurfaceVariant, size: 21),
       textInputAction: TextInputAction.next,
     );
   }

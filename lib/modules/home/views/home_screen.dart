@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/generated/l10n/app_localizations.dart';
 import 'package:get/get.dart';
-import 'package:lms/core/widgets/custom_text_field.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../controllers/home_controller.dart';
@@ -56,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(child: _buildHomeContent(context)),
     );
   }
@@ -76,18 +75,19 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(),
+                _buildHeader(context),
                 const SizedBox(height: 24),
 
                 // _buildSearchBar(),
                 // const SizedBox(height: 24),
-                _buildWelcomeCard(),
+                _buildWelcomeCard(context),
                 const SizedBox(height: 24),
 
-                _buildStats(),
+                _buildStats(context),
                 const SizedBox(height: 28),
 
                 _buildSectionHeader(
+                  context: context,
                   title: l10n.continueLearning,
                   // title: 'Continue Learning',
                   action: l10n.seeAll,
@@ -96,10 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                _buildContinueLearning(),
+                _buildContinueLearning(context),
                 const SizedBox(height: 28),
 
                 _buildSectionHeader(
+                  context: context,
                   title: l10n.exploreCategories,
                   action: l10n.seeAll,
                   // action: 'See All',
@@ -107,10 +108,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                _buildCategories(),
+                _buildCategories(context),
                 const SizedBox(height: 28),
 
                 _buildSectionHeader(
+                  context: context,
                   title: l10n.popularCourses,
                   // title: 'Popular Courses',
                   action: l10n.seeAll,
@@ -118,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                _buildPopularCourses(),
+                _buildPopularCourses(context),
               ],
             ),
           ),
@@ -131,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // HEADER
   // --------------------------------------------------
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       key: tutorialController.welcomeKey,
       child: Row(
@@ -141,11 +143,11 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.goodToSeeYou,
+                   l10n.goodToSeeYou,
                   // 'Good to see you,',
-                  style: const TextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -153,10 +155,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 Obx(
                   () => Text(
                     '${controller.studentName.value} 👋',
-                    style: const TextStyle(
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontSize: 23,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -183,14 +185,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.lightBlue.withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.5),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.25),
+                    color: Theme.of(context).colorScheme.primary
+                        .withValues(alpha: 0.25),
                     width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.12),
+                      color: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.12),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -201,7 +206,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     CircleAvatar(
                       radius: 19,
-                      backgroundColor: AppColors.lightBlue,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
                       child: imageUrl.isNotEmpty
                           ? ClipOval(
                               child: Image.network(
@@ -210,11 +217,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 height: 38,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) {
-                                  return _buildInitialAvatar(name);
+                                  return _buildInitialAvatar(context, name);
                                 },
                               ),
                             )
-                          : _buildInitialAvatar(name),
+                          : _buildInitialAvatar(context, name),
                     ),
 
                     // SMALL PROFILE BADGE
@@ -225,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: 17,
                         height: 17,
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 2),
                         ),
@@ -247,19 +254,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // INITIAL AVATAR
-  Widget _buildInitialAvatar(String name) {
+  Widget _buildInitialAvatar(BuildContext context, String name) {
     return Container(
       width: 38,
       height: 38,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AppColors.lightBlue,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         shape: BoxShape.circle,
       ),
       child: Text(
         name.isNotEmpty ? name[0].toUpperCase() : 'S',
-        style: const TextStyle(
-          color: AppColors.primary,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
           fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
@@ -311,15 +318,18 @@ class _HomeScreenState extends State<HomeScreen> {
   // WELCOME BANNER
   // --------------------------------------------------
 
-  Widget _buildWelcomeCard() {
+  Widget _buildWelcomeCard(BuildContext context) {
     return Container(
       key: tutorialController.bannerKey,
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
+        gradient: LinearGradient(
+          colors: [
+            Theme.of(context).colorScheme.primary,
+            Theme.of(context).colorScheme.secondary,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -386,7 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: controller.openAllCourses,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: Theme.of(context).colorScheme.primary,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
@@ -423,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // STATS
   // --------------------------------------------------
 
-  Widget _buildStats() {
+  Widget _buildStats(BuildContext context) {
     return Obx(() {
       if (controller.isEnrollmentsLoading.value &&
           controller.enrolledCourses.isEmpty) {
@@ -438,6 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (controller.enrollmentsError.value.isNotEmpty &&
           controller.enrolledCourses.isEmpty) {
         return _emptyState(
+          context: context,
           icon: Icons.cloud_off_outlined,
           title: l10n.unableToLoadDashboard,
           // title: 'Unable to load dashboard',
@@ -453,16 +464,18 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(
             child: _statCard(
+              context: context,
               icon: Icons.menu_book_rounded,
               title: l10n.enrolled,
               // title: 'Enrolled',
               value: '$enrolledCount',
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: _statCard(
+              context: context,
               icon: Icons.check_circle_outline_rounded,
               title: l10n.completed,
               // title: 'Completed',
@@ -473,11 +486,12 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: _statCard(
+              context: context,
               icon: Icons.play_circle_outline_rounded,
               title: l10n.inProgress,
               // title: 'In Progress',
               value: '$inProgressCount',
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ],
@@ -486,6 +500,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _statCard({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String value,
@@ -494,9 +509,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,10 +520,10 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 3),
@@ -516,9 +531,9 @@ class _HomeScreenState extends State<HomeScreen> {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontSize: 10,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -532,6 +547,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // --------------------------------------------------
 
   Widget _buildSectionHeader({
+    required BuildContext context,
     required String title,
     required String action,
     required VoidCallback onTap,
@@ -541,19 +557,19 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontSize: 17,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         GestureDetector(
           onTap: onTap,
           child: Text(
             action,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
               fontSize: 12,
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -566,7 +582,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // CONTINUE LEARNING
   // --------------------------------------------------
 
-  Widget _buildContinueLearning() {
+  Widget _buildContinueLearning(BuildContext context) {
     return Obx(() {
       final courses = controller.recentCourses;
 
@@ -581,6 +597,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return Container(
           key: tutorialController.continueLearningKey,
           child: _emptyState(
+            context: context,
             icon: Icons.school_outlined,
             title: l10n.noCoursesInProgress,
             // title: 'No courses in progress',
@@ -620,9 +637,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 245,
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(17),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,22 +652,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: 39,
                             width: 39,
                             decoration: BoxDecoration(
-                              color: AppColors.lightBlue,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(11),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.play_circle_outline_rounded,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                           const Spacer(),
                           Text(
                             '${double.parse(apiCourse.progress.completionPercentage.toString()).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '')}%',
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
                           ),
                         ],
                       ),
@@ -657,18 +679,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         apiCourse.course.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         apiCourse.course.instructor?.name ?? 'Instructor',
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const Spacer(),
@@ -677,9 +699,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 6,
-                          backgroundColor: AppColors.lightBlue,
-                          valueColor: const AlwaysStoppedAnimation(
-                            AppColors.primary,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
+                          valueColor: AlwaysStoppedAnimation(
+                            Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ),
@@ -698,7 +722,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // CATEGORIES
   // --------------------------------------------------
 
-  Widget _buildCategories() {
+  Widget _buildCategories(BuildContext context) {
     return Obx(() {
       final categories = [
         'All',
@@ -728,10 +752,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary : AppColors.white,
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.border,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.outline,
                     ),
                   ),
                   child: Text(
@@ -740,8 +768,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: isSelected
-                          ? Colors.white
-                          : AppColors.textSecondary,
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -757,7 +785,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // POPULAR COURSES
   // --------------------------------------------------
 
-  Widget _buildPopularCourses() {
+  Widget _buildPopularCourses(BuildContext context) {
     return Obx(() {
       final search = controller.searchQuery.value;
       final category = controller.selectedCategory.value;
@@ -779,10 +807,17 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 40, color: Colors.grey),
+              Icon(
+                Icons.wifi_off_rounded,
+                size: 40,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 10),
-              Text(l10n.unableToLoadCourses),
-              // const Text('Unable to load courses'),
+              Text(l10n.unableToLoadCourses,
+              // Text(
+                // 'Unable to load courses',
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
               const SizedBox(height: 10),
               Text(controller.coursesError.value, textAlign: TextAlign.center),
               const SizedBox(height: 12),
@@ -803,6 +838,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return Container(
           key: tutorialController.popularCoursesKey,
           child: _emptyState(
+            context: context,
             icon: Icons.search_off_rounded,
             title: l10n.noCoursesFound,
             // title: 'No courses found',
@@ -822,7 +858,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: courses.map((course) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 13),
-              child: _buildCourseCard(course),
+              child: _buildCourseCard(context, course),
             );
           }).toList(),
         ),
@@ -830,15 +866,15 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Widget _buildCourseCard(Map<String, dynamic> course) {
+  Widget _buildCourseCard(BuildContext context, Map<String, dynamic> course) {
     return GestureDetector(
       onTap: () => controller.openCourse(course),
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
         ),
         child: Row(
           children: [
@@ -846,12 +882,12 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 75,
               width: 75,
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(
                 _courseIcon(course['category']?.toString() ?? ''),
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 size: 32,
               ),
             ),
@@ -863,8 +899,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     course['category']?.toString() ?? l10n.general,
                     // course['category']?.toString() ?? 'General',
-                    style: const TextStyle(
-                      color: AppColors.primary,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),
@@ -875,8 +911,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     // course['title']?.toString() ?? 'Untitled Course',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -884,8 +920,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 5),
                   Text(
                     course['instructor']?.toString() ?? 'Instructor',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 10,
                     ),
                   ),
@@ -900,25 +936,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 3),
                       Text(
                         '${course['rating'] ?? '4.8'}',
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(width: 9),
-                      const Icon(
+                      Icon(
                         Icons.access_time_rounded,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         size: 13,
                       ),
                       const SizedBox(width: 3),
                       Text(
                         course['duration']?.toString() ?? l10n.sixHours,
                         // course['duration']?.toString() ?? '6 hours',
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -943,8 +979,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
                     color: isFavorite
-                        ? AppColors.error
-                        : AppColors.textSecondary,
+                        ? Theme.of(context).colorScheme.error
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                     size: 21,
                   ),
                 ),
@@ -960,23 +996,32 @@ class _HomeScreenState extends State<HomeScreen> {
   // HELPERS
   // --------------------------------------------------
 
-  Widget _iconButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _iconButton(
+    BuildContext context, {
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 43,
         width: 43,
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
         ),
-        child: Icon(icon, color: AppColors.textPrimary, size: 21),
+        child: Icon(
+          icon,
+          color: Theme.of(context).colorScheme.onSurface,
+          size: 21,
+        ),
       ),
     );
   }
 
   Widget _emptyState({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -985,29 +1030,33 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 35, color: AppColors.textSecondary),
+          Icon(
+            icon,
+            size: 35,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(height: 10),
           Text(
             title,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 5),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

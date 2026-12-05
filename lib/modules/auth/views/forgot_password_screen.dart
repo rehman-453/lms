@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lms/core/widgets/custom_text_field.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../controllers/forgot_password_controller.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
@@ -12,9 +10,11 @@ class ForgotPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ForgotPasswordController>();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -31,146 +31,196 @@ class ForgotPasswordScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Back Button
+
                       IconButton(
                         onPressed: controller.backToLogin,
                         padding: EdgeInsets.zero,
                         alignment: Alignment.centerLeft,
-                        icon: const Icon(
+                        tooltip: 'Back',
+                        icon: Icon(
                           Icons.arrow_back_rounded,
-                          color: AppColors.textPrimary,
+                          color: colors.onSurface,
                         ),
                       ),
+
                       const SizedBox(height: 35),
-                      _buildLogo(),
+
+                      // Logo
+                      _buildLogo(context),
+
                       const SizedBox(height: 55),
 
+                      // Email Verification Illustration
                       Center(
                         child: Container(
                           height: 145,
                           width: 145,
                           decoration: BoxDecoration(
-                            color: AppColors.lightBlue,
+                            color: _primaryTint(context),
                             borderRadius: BorderRadius.circular(40),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.mark_email_read_outlined,
                             size: 76,
-                            color: AppColors.primary,
+                            color: colors.primary,
                           ),
                         ),
                       ),
 
                       const SizedBox(height: 38),
 
+                      // Heading
                       Text(
                         'Verify Your Email',
-                        style: AppTextStyles.heading(
-                          size: isTablet ? 32 : 28,
-                          weight: FontWeight.bold,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontSize: isTablet ? 32 : 28,
+                          fontWeight: FontWeight.w800,
+                          color: colors.onSurface,
                         ),
                       ),
 
                       const SizedBox(height: 12),
 
+                      // Description
                       Text(
                         'Enter the email address associated with your '
                         'account. We will verify it before allowing '
                         'you to reset your password.',
-                        style: AppTextStyles.body(size: 15),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 15,
+                          height: 1.5,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
 
                       const SizedBox(height: 32),
 
+                      // Email Verification Form
                       Form(
                         key: controller.formKey,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // Email Label
+
                             Text(
                               'Email Address',
-                              style: AppTextStyles.body(
-                                size: 14,
-                                weight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: colors.onSurface,
                               ),
                             ),
 
                             const SizedBox(height: 10),
 
-                             CustomTextField(
+                            // Email Field
+                            CustomTextField(
                               textFieldController: controller.emailController,
+                              hintText: 'Enter your registered email',
+                              prefixIcon: Icon(
+                                Icons.email_outlined,
+                                color: colors.onSurfaceVariant,
+                                size: 21,
+                              ),
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.email],
                               validator: controller.validateEmail,
-                              onFieldSubmitted: (_) => controller.verifyEmail(),
-                              // decoration: _inputDecoration(),
+                              onFieldSubmitted: (_) {
+                                controller.verifyEmail();
+                              },
+                              showBorder: true,
+                              fillColor: colors.surface,
+                              borderColor: colors.outline,
+                              textColor: colors.onSurface,
+                              fontSize: 14,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 17,
+                              ),
                             ),
 
                             const SizedBox(height: 25),
 
-                            Obx(
-                              () => SizedBox(
+                            // Verify Email Button
+                            Obx(() {
+                              final isLoading = controller.isLoading.value;
+
+                              return SizedBox(
                                 width: double.infinity,
                                 height: 56,
                                 child: ElevatedButton(
-                                  onPressed: controller.isLoading.value
+                                  onPressed: isLoading
                                       ? null
                                       : controller.verifyEmail,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
-                                    disabledBackgroundColor: AppColors.primary,
+                                    backgroundColor: colors.primary,
+                                    foregroundColor: colors.onPrimary,
+                                    disabledBackgroundColor: colors.primary
+                                        .withValues(alpha: 0.55),
+                                    disabledForegroundColor: colors.onPrimary
+                                        .withValues(alpha: 0.75),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                   ),
-                                  child: controller.isLoading.value
-                                      ? const SizedBox(
+                                  child: isLoading
+                                      ? SizedBox(
                                           height: 22,
                                           width: 22,
                                           child: CircularProgressIndicator(
-                                            color: Colors.white,
+                                            color: colors.onPrimary,
                                             strokeWidth: 2.5,
                                           ),
                                         )
-                                      : const Row(
+                                      : Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
                                             Text(
                                               'Verify Email',
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                              style: theme.textTheme.bodyLarge
+                                                  ?.copyWith(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: colors.onPrimary,
+                                                  ),
                                             ),
-                                            SizedBox(width: 10),
+                                            const SizedBox(width: 10),
                                             Icon(
                                               Icons.arrow_forward_rounded,
                                               size: 20,
+                                              color: colors.onPrimary,
                                             ),
                                           ],
                                         ),
                                 ),
-                              ),
-                            ),
+                              );
+                            }),
                           ],
                         ),
                       ),
 
                       const SizedBox(height: 30),
 
+                      // Back to Login
                       Center(
                         child: TextButton.icon(
                           onPressed: controller.backToLogin,
-                          icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                          icon: Icon(
+                            Icons.arrow_back_rounded,
+                            size: 17,
+                            color: colors.primary,
+                          ),
                           label: Text(
                             'Back to Login',
-                            style: AppTextStyles.body(
-                              size: 14,
-                              weight: FontWeight.w700,
-                              color: AppColors.primary,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: colors.primary,
                             ),
                           ),
                         ),
@@ -186,38 +236,66 @@ class ForgotPasswordScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLogo() {
+  // Theme-aware Primary Tint
+
+  Color _primaryTint(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Color.alphaBlend(
+      colors.primary.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.22 : 0.10,
+      ),
+      colors.surface,
+    );
+  }
+
+  // Logo
+
+  Widget _buildLogo(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Row(
       children: [
         Container(
           height: 48,
           width: 48,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryDark],
+            gradient: LinearGradient(
+              colors: [
+                colors.primary,
+                Color.lerp(colors.primary, colors.secondary, 0.25) ??
+                    colors.primary,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
-            Icons.school_rounded,
-            color: Colors.white,
-            size: 26,
-          ),
+          child: Icon(Icons.school_rounded, color: colors.onPrimary, size: 26),
         ),
+
         const SizedBox(width: 12),
+
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'LMS',
-              style: AppTextStyles.heading(size: 20, weight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: colors.onSurface,
+              ),
             ),
             Text(
               'LEARN • PRACTICE • GROW',
-              style: AppTextStyles.body(
-                size: 9,
-                weight: FontWeight.w700,
-                color: AppColors.primary,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+                color: colors.primary,
               ),
             ),
           ],
@@ -225,39 +303,4 @@ class ForgotPasswordScreen extends StatelessWidget {
       ],
     );
   }
-
-  // InputDecoration _inputDecoration() {
-  //   return InputDecoration(
-  //     hintText: 'Enter your registered email',
-  //     hintStyle: AppTextStyles.body(size: 14, color: AppColors.textSecondary),
-  //     prefixIcon: const Icon(
-  //       Icons.email_outlined,
-  //       size: 20,
-  //       color: AppColors.textSecondary,
-  //     ),
-  //     filled: true,
-  //     fillColor: AppColors.white,
-  //     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-  //     border: OutlineInputBorder(
-  //       borderRadius: BorderRadius.circular(16),
-  //       borderSide: const BorderSide(color: AppColors.border),
-  //     ),
-  //     enabledBorder: OutlineInputBorder(
-  //       borderRadius: BorderRadius.circular(16),
-  //       borderSide: const BorderSide(color: AppColors.border),
-  //     ),
-  //     focusedBorder: OutlineInputBorder(
-  //       borderRadius: BorderRadius.circular(16),
-  //       borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-  //     ),
-  //     errorBorder: OutlineInputBorder(
-  //       borderRadius: BorderRadius.circular(16),
-  //       borderSide: const BorderSide(color: AppColors.error),
-  //     ),
-  //     focusedErrorBorder: OutlineInputBorder(
-  //       borderRadius: BorderRadius.circular(16),
-  //       borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-  //     ),
-  //   );
-  // }
 }
