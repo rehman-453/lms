@@ -49,9 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get email => 'Email';
 
   @override
-  String get password => 'Password';
-
-  @override
   String get notifications => 'Notifications';
 
   @override
@@ -348,4 +345,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRecentActivities => 'No recent activities found.';
+
+  @override
+  String get welcomeBack => 'Welcome back! 👋';
+
+  @override
+  String get signInToContinue => 'Sign in to continue your learning journey.';
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get enterEmailAddress => 'Enter your email address';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get enterPassword => 'Enter your password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get dontHaveAccount => 'Don\'t have an account? ';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get termsAndPrivacy =>
+      'By continuing, you agree to our Terms & Privacy Policy.';
+
+  @override
+  String get learnPracticeGrow => 'LEARN • PRACTICE • GROW';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get verifyYourEmail => 'Verify Your Email';
+
+  @override
+  String get forgotPasswordDescription =>
+      'Enter the email address associated with your account. We will verify it before allowing you to reset your password.';
+
+  @override
+  String get enterRegisteredEmail => 'Enter your registered email';
+
+  @override
+  String get verifyEmail => 'Verify Email';
+
+  @override
+  String get backToLogin => 'Back to Login';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get resetPasswordDescription =>
+      'Your email has been verified. Create a new password for your account.';
+
+  @override
+  String get verifiedEmailAddress => 'Verified email address';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get enterNewPassword => 'Enter new password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm your new password';
+
+  @override
+  String get passwordRequirement =>
+      'Password must contain at least 8 characters.';
+
+  @override
+  String get backToEmailVerification => 'Back to Email Verification';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get enterFullName => 'Enter your full name';
+
+  @override
+  String get createPassword => 'Create a password';
+
+  @override
+  String get reenterPassword => 'Re-enter your password';
+
+  @override
+  String get iAgreeToThe => 'I agree to the ';
+
+  @override
+  String get termsAndConditions => 'Terms & Conditions';
+
+  @override
+  String get and => ' and ';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String get joinLearningJourney =>
+      'Join us and start your learning journey today.';
+
+  @override
+  String get areYouSureYouWantToLogout => 'Are you sure you want to logout?';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get learnAnywhereAnytime => 'Learn Anywhere,\nAnytime';
+
+  @override
+  String get learnAnywhereDescription =>
+      'Access quality courses and build new skills from anywhere, at your own pace.';
+
+  @override
+  String get learnFromExperts => 'Learn From\nExperts';
+
+  @override
+  String get learnFromExpertsDescription =>
+      'Explore professionally designed courses and learn from experienced instructors.';
+
+  @override
+  String get trackYourProgress => 'Track Your\nProgress';
+
+  @override
+  String get trackYourProgressDescription =>
+      'Stay motivated, track your achievements and complete your learning goals.';
+
+  @override
+  String get getStarted => 'Get Started';
+
+  @override
+  String get continueButton => 'Continue';
 }

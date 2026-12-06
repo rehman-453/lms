@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:lms/generated/l10n/app_localizations.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../../core/network/api_endpoints.dart';
@@ -76,23 +77,28 @@ class ProfileController extends GetxController {
   void showLogoutConfirmation() {
     if (isLoggingOut.value) return;
 
+    final context = Get.context;
+    if (context == null) return;
+
+    final l10n = AppLocalizations.of(context);
+
     Get.dialog(
       AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.areYouSureYouWantToLogout),
         actions: [
           TextButton(
             onPressed: () {
               Get.back();
             },
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () {
               Get.back();
               logout();
             },
-            child: const Text('Logout', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

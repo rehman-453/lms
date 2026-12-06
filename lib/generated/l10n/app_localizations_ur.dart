@@ -49,9 +49,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get email => 'ای میل';
 
   @override
-  String get password => 'پاس ورڈ';
-
-  @override
   String get notifications => 'اطلاعات';
 
   @override
@@ -347,4 +344,164 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noRecentActivities => 'کوئی حالیہ سرگرمی نہیں ملی۔';
+
+  @override
+  String get welcomeBack => 'واپسی پر خوش آمدید! 👋';
+
+  @override
+  String get signInToContinue =>
+      'اپنا تعلیمی سفر جاری رکھنے کے لیے لاگ اِن کریں۔';
+
+  @override
+  String get emailAddress => 'ای میل ایڈریس';
+
+  @override
+  String get enterEmailAddress => 'اپنا ای میل ایڈریس درج کریں';
+
+  @override
+  String get password => 'پاس ورڈ';
+
+  @override
+  String get enterPassword => 'اپنا پاس ورڈ درج کریں';
+
+  @override
+  String get hidePassword => 'پاس ورڈ چھپائیں';
+
+  @override
+  String get showPassword => 'پاس ورڈ دکھائیں';
+
+  @override
+  String get rememberMe => 'مجھے یاد رکھیں';
+
+  @override
+  String get forgotPassword => 'پاس ورڈ بھول گئے؟';
+
+  @override
+  String get dontHaveAccount => 'آپ کا اکاؤنٹ نہیں ہے؟ ';
+
+  @override
+  String get signUp => 'سائن اپ کریں';
+
+  @override
+  String get termsAndPrivacy =>
+      'جاری رکھنے سے آپ ہماری شرائط اور پرائیویسی پالیسی سے اتفاق کرتے ہیں۔';
+
+  @override
+  String get learnPracticeGrow => 'سیکھیں • مشق کریں • ترقی کریں';
+
+  @override
+  String get back => 'واپس';
+
+  @override
+  String get verifyYourEmail => 'اپنی ای میل کی تصدیق کریں';
+
+  @override
+  String get forgotPasswordDescription =>
+      'اپنے اکاؤنٹ سے منسلک ای میل ایڈریس درج کریں۔ پاس ورڈ تبدیل کرنے سے پہلے ہم اس کی تصدیق کریں گے۔';
+
+  @override
+  String get enterRegisteredEmail => 'اپنا رجسٹرڈ ای میل درج کریں';
+
+  @override
+  String get verifyEmail => 'ای میل کی تصدیق کریں';
+
+  @override
+  String get backToLogin => 'لاگ اِن پر واپس جائیں';
+
+  @override
+  String get resetPassword => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get resetPasswordDescription =>
+      'آپ کی ای میل کی تصدیق ہو چکی ہے۔ اپنے اکاؤنٹ کے لیے نیا پاس ورڈ بنائیں۔';
+
+  @override
+  String get verifiedEmailAddress => 'تصدیق شدہ ای میل ایڈریس';
+
+  @override
+  String get newPassword => 'نیا پاس ورڈ';
+
+  @override
+  String get enterNewPassword => 'نیا پاس ورڈ درج کریں';
+
+  @override
+  String get confirmPassword => 'پاس ورڈ کی تصدیق کریں';
+
+  @override
+  String get confirmNewPassword => 'اپنا نیا پاس ورڈ دوبارہ درج کریں';
+
+  @override
+  String get passwordRequirement =>
+      'پاس ورڈ کم از کم 8 حروف پر مشتمل ہونا چاہیے۔';
+
+  @override
+  String get backToEmailVerification => 'ای میل کی تصدیق پر واپس جائیں';
+
+  @override
+  String get fullName => 'پورا نام';
+
+  @override
+  String get enterFullName => 'اپنا پورا نام درج کریں';
+
+  @override
+  String get createPassword => 'پاس ورڈ بنائیں';
+
+  @override
+  String get reenterPassword => 'اپنا پاس ورڈ دوبارہ درج کریں';
+
+  @override
+  String get iAgreeToThe => 'میں اتفاق کرتا/کرتی ہوں ';
+
+  @override
+  String get termsAndConditions => 'شرائط و ضوابط';
+
+  @override
+  String get and => ' اور ';
+
+  @override
+  String get privacyPolicy => 'پرائیویسی پالیسی';
+
+  @override
+  String get alreadyHaveAccount => 'کیا آپ کا پہلے سے اکاؤنٹ ہے؟';
+
+  @override
+  String get createAccount => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get joinLearningJourney =>
+      'ہمارے ساتھ شامل ہوں اور آج ہی اپنا تعلیمی سفر شروع کریں۔';
+
+  @override
+  String get areYouSureYouWantToLogout =>
+      'کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟';
+
+  @override
+  String get skip => 'چھوڑیں';
+
+  @override
+  String get learnAnywhereAnytime => 'کہیں بھی، کبھی بھی\nسیکھیں';
+
+  @override
+  String get learnAnywhereDescription =>
+      'معیاری کورسز تک رسائی حاصل کریں اور اپنی رفتار سے کہیں بھی نئی مہارتیں سیکھیں۔';
+
+  @override
+  String get learnFromExperts => 'ماہرین سے\nسیکھیں';
+
+  @override
+  String get learnFromExpertsDescription =>
+      'پیشہ ورانہ انداز میں تیار کردہ کورسز دریافت کریں اور تجربہ کار اساتذہ سے سیکھیں۔';
+
+  @override
+  String get trackYourProgress => 'اپنی پیش رفت\nدیکھیں';
+
+  @override
+  String get trackYourProgressDescription =>
+      'حوصلہ برقرار رکھیں، اپنی کامیابیاں دیکھیں اور اپنے تعلیمی اہداف مکمل کریں۔';
+
+  @override
+  String get getStarted => 'شروع کریں';
+
+  @override
+  String get continueButton => 'جاری رکھیں';
 }

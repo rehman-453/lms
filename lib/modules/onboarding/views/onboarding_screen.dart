@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../generated/l10n/app_localizations.dart';
 import '../controllers/onboarding_controller.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -11,6 +13,7 @@ class OnboardingScreen extends StatelessWidget {
     final controller = Get.put(OnboardingController());
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     final size = MediaQuery.sizeOf(context);
     final isTablet = size.width >= 600;
@@ -34,7 +37,7 @@ class OnboardingScreen extends StatelessWidget {
                     foregroundColor: colors.onSurfaceVariant,
                   ),
                   child: Text(
-                    'Skip',
+                    l10n.skip,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -50,30 +53,24 @@ class OnboardingScreen extends StatelessWidget {
               child: PageView(
                 controller: controller.pageController,
                 onPageChanged: controller.onPageChanged,
-                children: const [
+                children: [
                   OnboardingPage(
                     icon: Icons.menu_book_rounded,
-                    title: 'Learn Anywhere,\nAnytime',
-                    description:
-                        'Access quality courses and build new skills '
-                        'from anywhere, at your own pace.',
-                    accentColor: Color(0xFF2F6BFF),
+                    title: l10n.learnAnywhereAnytime,
+                    description: l10n.learnAnywhereDescription,
+                    accentColor: const Color(0xFF2F6BFF),
                   ),
                   OnboardingPage(
                     icon: Icons.workspace_premium_rounded,
-                    title: 'Learn From\nExperts',
-                    description:
-                        'Explore professionally designed courses '
-                        'and learn from experienced instructors.',
-                    accentColor: Color(0xFF8B5CF6),
+                    title: l10n.learnFromExperts,
+                    description: l10n.learnFromExpertsDescription,
+                    accentColor: const Color(0xFF8B5CF6),
                   ),
                   OnboardingPage(
                     icon: Icons.insights_rounded,
-                    title: 'Track Your\nProgress',
-                    description:
-                        'Stay motivated, track your achievements '
-                        'and complete your learning goals.',
-                    accentColor: Color(0xFF20B486),
+                    title: l10n.trackYourProgress,
+                    description: l10n.trackYourProgressDescription,
+                    accentColor: const Color(0xFF20B486),
                   ),
                 ],
               ),
@@ -92,7 +89,8 @@ class OnboardingScreen extends StatelessWidget {
                     () => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(controller.totalPages, (index) {
-                        final isActive = controller.currentIndex.value == index;
+                        final isActive =
+                            controller.currentIndex.value == index;
 
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
@@ -133,8 +131,8 @@ class OnboardingScreen extends StatelessWidget {
                             Text(
                               controller.currentIndex.value ==
                                       controller.totalPages - 1
-                                  ? 'Get Started'
-                                  : 'Continue',
+                                  ? l10n.getStarted
+                                  : l10n.continueButton,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -157,7 +155,7 @@ class OnboardingScreen extends StatelessWidget {
 
                   // Footer
                   Text(
-                    'Learn • Practice • Grow',
+                    l10n.learnPracticeGrow,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 12,
                       color: colors.onSurfaceVariant,
@@ -172,6 +170,183 @@ class OnboardingScreen extends StatelessWidget {
     );
   }
 }
+
+
+
+// import 'package:flutter/material.dart';
+// import 'package:get/get.dart';
+
+// import '../controllers/onboarding_controller.dart';
+
+// class OnboardingScreen extends StatelessWidget {
+//   const OnboardingScreen({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final controller = Get.put(OnboardingController());
+//     final theme = Theme.of(context);
+//     final colors = theme.colorScheme;
+
+//     final size = MediaQuery.sizeOf(context);
+//     final isTablet = size.width >= 600;
+
+//     return Scaffold(
+//       backgroundColor: theme.scaffoldBackgroundColor,
+//       body: SafeArea(
+//         child: Column(
+//           children: [
+//             // Skip Button
+//             Align(
+//               alignment: Alignment.centerRight,
+//               child: Padding(
+//                 padding: const EdgeInsets.symmetric(
+//                   horizontal: 24,
+//                   vertical: 10,
+//                 ),
+//                 child: TextButton(
+//                   onPressed: controller.skip,
+//                   style: TextButton.styleFrom(
+//                     foregroundColor: colors.onSurfaceVariant,
+//                   ),
+//                   child: Text(
+//                     'Skip',
+//                     style: theme.textTheme.bodyMedium?.copyWith(
+//                       fontSize: 15,
+//                       fontWeight: FontWeight.w600,
+//                       color: colors.onSurfaceVariant,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//             ),
+
+//             // Onboarding Slides
+//             Expanded(
+//               child: PageView(
+//                 controller: controller.pageController,
+//                 onPageChanged: controller.onPageChanged,
+//                 children: const [
+//                   OnboardingPage(
+//                     icon: Icons.menu_book_rounded,
+//                     title: 'Learn Anywhere,\nAnytime',
+//                     description:
+//                         'Access quality courses and build new skills '
+//                         'from anywhere, at your own pace.',
+//                     accentColor: Color(0xFF2F6BFF),
+//                   ),
+//                   OnboardingPage(
+//                     icon: Icons.workspace_premium_rounded,
+//                     title: 'Learn From\nExperts',
+//                     description:
+//                         'Explore professionally designed courses '
+//                         'and learn from experienced instructors.',
+//                     accentColor: Color(0xFF8B5CF6),
+//                   ),
+//                   OnboardingPage(
+//                     icon: Icons.insights_rounded,
+//                     title: 'Track Your\nProgress',
+//                     description:
+//                         'Stay motivated, track your achievements '
+//                         'and complete your learning goals.',
+//                     accentColor: Color(0xFF20B486),
+//                   ),
+//                 ],
+//               ),
+//             ),
+
+//             // Bottom Section
+//             Padding(
+//               padding: EdgeInsets.symmetric(
+//                 horizontal: isTablet ? 60 : 24,
+//                 vertical: 20,
+//               ),
+//               child: Column(
+//                 children: [
+//                   // Page Indicators
+//                   Obx(
+//                     () => Row(
+//                       mainAxisAlignment: MainAxisAlignment.center,
+//                       children: List.generate(controller.totalPages, (index) {
+//                         final isActive = controller.currentIndex.value == index;
+
+//                         return AnimatedContainer(
+//                           duration: const Duration(milliseconds: 250),
+//                           margin: const EdgeInsets.symmetric(horizontal: 4),
+//                           width: isActive ? 28 : 8,
+//                           height: 8,
+//                           decoration: BoxDecoration(
+//                             color: isActive
+//                                 ? colors.primary
+//                                 : colors.outlineVariant,
+//                             borderRadius: BorderRadius.circular(20),
+//                           ),
+//                         );
+//                       }),
+//                     ),
+//                   ),
+
+//                   const SizedBox(height: 28),
+
+//                   // Continue / Get Started Button
+//                   SizedBox(
+//                     width: double.infinity,
+//                     height: 58,
+//                     child: Obx(
+//                       () => ElevatedButton(
+//                         onPressed: controller.nextPage,
+//                         style: ElevatedButton.styleFrom(
+//                           backgroundColor: colors.primary,
+//                           foregroundColor: colors.onPrimary,
+//                           elevation: 0,
+//                           shape: RoundedRectangleBorder(
+//                             borderRadius: BorderRadius.circular(18),
+//                           ),
+//                         ),
+//                         child: Row(
+//                           mainAxisAlignment: MainAxisAlignment.center,
+//                           children: [
+//                             Text(
+//                               controller.currentIndex.value ==
+//                                       controller.totalPages - 1
+//                                   ? 'Get Started'
+//                                   : 'Continue',
+//                               style: theme.textTheme.bodyLarge?.copyWith(
+//                                 fontSize: 16,
+//                                 fontWeight: FontWeight.w700,
+//                                 color: colors.onPrimary,
+//                               ),
+//                             ),
+//                             const SizedBox(width: 10),
+//                             Icon(
+//                               Icons.arrow_forward_rounded,
+//                               size: 20,
+//                               color: colors.onPrimary,
+//                             ),
+//                           ],
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+
+//                   const SizedBox(height: 12),
+
+//                   // Footer
+//                   Text(
+//                     'Learn • Practice • Grow',
+//                     style: theme.textTheme.bodySmall?.copyWith(
+//                       fontSize: 12,
+//                       color: colors.onSurfaceVariant,
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 // Onboarding Page
 
